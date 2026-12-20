@@ -29,19 +29,28 @@ SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 ADB="${SDK}/platform-tools/adb"
 EMULATOR="${SDK}/emulator/emulator"
 
-# 2. If no device is connected, hand expo an AVD name so it boots one.
-device_args=()
-if "$ADB" devices | awk 'NR>1 && $2=="device"{found=1} END{exit !found}'; then
-  echo "▸ using already-connected device"
+# 2. Bind a device by serial. The agent CLI no longer boots an AVD by name
+#    ("No device uniquely matches"), and with nothing named it re-binds the last
+#    device it used. A windowed emulator dies here (no Qt platform plugin), so
+#    an AVD is booted headless with the software renderer (`-gpu host` cannot
+#    start its renderer without a window) and a gRPC port for Argent's gestures.
+serial="$("$ADB" devices | awk 'NR>1 && $2=="device"{print $1; exit}')"
+if [ -n "$serial" ]; then
+  echo "▸ using already-connected device: ${serial}"
 else
-  avd="$("$EMULATOR" -list-avds | head -n1)"
+  avd="${MAFK_AVD:-$("$EMULATOR" -list-avds | head -n1)}"
   if [ -z "$avd" ]; then
     echo "error: no running device and no AVD to boot. Create one with avdmanager / Android Studio." >&2
     exit 1
   fi
-  echo "▸ no device connected — booting AVD: ${avd}"
-  device_args=(--device "$avd")
+  echo "▸ no device connected — booting AVD headless: ${avd}"
+  setsid "$EMULATOR" -avd "$avd" -port 5554 -grpc 8554 -grpc-use-token -no-window -no-audio \
+    -gpu swiftshader_indirect -no-snapshot-save >"${TMPDIR:-/tmp}/mafk-emulator.log" 2>&1 &
+  serial=emulator-5554
+  "$ADB" -s "$serial" wait-for-device
+  until [ "$("$ADB" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
+  echo "▸ booted ${serial} (stop it with: adb -s ${serial} emu kill)"
 fi
 
 # 3. Hand off to Expo.
-exec npx @expo/agent-cli dev --android "${device_args[@]}" "$@"
+exec npx @expo/agent-cli dev --android --device "$serial" "$@"
