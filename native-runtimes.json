@@ -23,6 +23,10 @@
     "1.1.5": {
       "ios": "07c20dab35d3254276f82ae521b93bdb7d805327",
       "android": "a2a3bdd2123e770540fb12f2027bcf9c866b548f"
+    },
+    "1.1.6": {
+      "ios": "91d0a60f75cdfaf7aa81e74e6b89d19f9b505892",
+      "android": "49d799fd47e0694333bd82bae9cce30401603ded"
     }
   }
 }
