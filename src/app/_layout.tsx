@@ -131,7 +131,10 @@ function ThemedNavigation() {
   // redirect from it, and without `redirectTo` the router falls back to the
   // root stack's first unguarded route — signed out that is not a screen at
   // all, so a cold start at "/" landed on "Unmatched Route" instead of sign-in.
-  const home = !session ? '/sign-in' : hasProfile ? '/' : '/onboarding';
+  // These are route NAMES of this stack, not links: since expo-router 58.1 a
+  // link in `redirectTo` is deprecated (the guarded screen paints empty until
+  // the redirect runs); a route name is swapped in place.
+  const home = !session ? '(auth)' : hasProfile ? '(tabs)' : 'onboarding';
 
   // Keep this device's push token registered + route notification taps (M14).
   // The flag says when the signed-in routes are mounted (the gate below renders
