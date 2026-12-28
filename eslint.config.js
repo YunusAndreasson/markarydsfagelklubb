@@ -2,6 +2,17 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
+// TypeScript's ESNext lib types these and Vitest runs them on Node, so a call passes
+// both and then throws on the phone.
+const HERMES = 'Missing from the Hermes VM in React Native 0.88, so it throws on the phone:';
+const MISSING_FROM_HERMES = [
+  // No `object`, so it matches every receiver.
+  { property: 'toSorted', message: `${HERMES} use [...array].sort().` },
+  { object: 'Array', property: 'fromAsync', message: `${HERMES} use Promise.all() or for await.` },
+  { object: 'Map', property: 'groupBy', message: `${HERMES} build the Map in a loop.` },
+  { object: 'Promise', property: 'try', message: `${HERMES} use an async function.` },
+];
+
 module.exports = defineConfig([
   expoConfig,
   // eslint-plugin-react finds the React version ("detect") through context.getFilename(),
@@ -9,6 +20,10 @@ module.exports = defineConfig([
   { settings: { react: { version: require('react/package.json').version } } },
   {
     ignores: ['dist/*', 'android/*', 'ios/*', '.expo/*', 'supabase/**', 'expo-env.d.ts'],
+  },
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    rules: { 'no-restricted-properties': ['error', ...MISSING_FROM_HERMES] },
   },
   {
     files: ['**/*.ts', '**/*.tsx'],
