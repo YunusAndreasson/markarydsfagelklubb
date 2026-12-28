@@ -80,8 +80,8 @@ club's name, emblem and texts and the members' photos, which it doesn't.
 - Anything brought in from elsewhere (an image, font or data) needs a licence that
   lets it be redistributed here, and a line in NOTICE.md.
 - Dependabot opens grouped pull requests weekly. `.github/dependabot.yml` holds
-  TypeScript and ESLint below their newest majors, which eslint-config-expo doesn't
-  support yet, and leaves a new Expo SDK to `npm run deps:update:latest`. The
+  TypeScript below 7, which typescript-eslint doesn't support yet, and leaves a new
+  Expo SDK to `npm run deps:update:latest`. The
   runtimeVersion follows appVersion, so a native module bump ships in a store
   build, never as an OTA update.
 

@@ -4,6 +4,9 @@ const expoConfig = require('eslint-config-expo/flat');
 
 module.exports = defineConfig([
   expoConfig,
+  // eslint-plugin-react finds the React version ("detect") through context.getFilename(),
+  // which ESLint 10 removed: without the version here every react/* rule crashes.
+  { settings: { react: { version: require('react/package.json').version } } },
   {
     ignores: ['dist/*', 'android/*', 'ios/*', '.expo/*', 'supabase/**', 'expo-env.d.ts'],
   },

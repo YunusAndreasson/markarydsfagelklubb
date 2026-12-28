@@ -49,12 +49,10 @@ if [ "$LATEST" -eq 1 ]; then
   #   typescript     TS 7 has no stable programmatic API until 7.1, and
   #                  @typescript-eslint peers `typescript <6.1.0` — lint dies.
   #                  scripts/check-deprecated-apis.mjs uses that API too.
-  #   eslint         eslint-plugin-react (via eslint-config-expo) still calls
-  #                  context.getFilename(), removed in ESLint 10 — lint dies.
   #   react          RN's renderer is compiled against the exact React
   #                  version the SDK pins.
   npx --yes npm-check-updates --upgrade \
-    --reject expo,typescript,eslint,react
+    --reject expo,typescript,react
   npm install
 else
   echo "▸ [3/5] Updating dependencies within package.json semver ranges…"
