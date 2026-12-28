@@ -17,6 +17,7 @@
  *     <SheetTitle title={name} />                  // Android
  */
 import { router } from 'expo-router';
+import { useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { HeaderButton } from '@/components/header-button';
@@ -26,6 +27,14 @@ import { Spacing } from '@/constants/theme';
 import { sv } from '@/lib/i18n/sv';
 
 export function SheetTitle({ title }: { title: string | null | undefined }) {
+  // A second tap would also close the screen under the sheet.
+  const closed = useRef(false);
+  function close() {
+    if (closed.current) return;
+    closed.current = true;
+    router.back();
+  }
+
   // iOS shows it in the native sheet header.
   if (Platform.OS === 'ios' || !title) return null;
 
@@ -34,7 +43,7 @@ export function SheetTitle({ title }: { title: string | null | undefined }) {
       <ThemedText type="heading" numberOfLines={2} accessibilityRole="header" style={styles.title}>
         {title}
       </ThemedText>
-      <HeaderButton icon={CLOSE} title={sv.common.close} onPress={() => router.back()} />
+      <HeaderButton icon={CLOSE} title={sv.common.close} onPress={close} />
     </View>
   );
 }

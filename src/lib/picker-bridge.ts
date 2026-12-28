@@ -54,6 +54,9 @@ export function usePickerResult<T>(): (value: T) => void {
     [],
   );
   return useCallback((value: T) => {
+    // A second tap before the sheet is gone would `back()` again and close the
+    // form underneath it, with everything typed in it.
+    if (chosen.current) return;
     chosen.current = true;
     resolvePick(value);
     router.back();
