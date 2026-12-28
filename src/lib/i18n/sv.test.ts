@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ACTIVITIES, LEGACY_ACTIVITIES } from '../validation/observation'
+import { ACTIVITIES, LEGACY_ACTIVITIES } from '@/lib/validation/observation'
 import { activityLabel, resetDateFormatters, sv } from './sv'
 
 describe('activityLabel', () => {

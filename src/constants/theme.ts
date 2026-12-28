@@ -100,6 +100,14 @@ export const SurfaceOverlay = {
 } as const;
 
 /**
+ * Behind a fullscreen photo, and deliberately NOT themed. It used to be
+ * `theme.background` — pure white in light mode, which no photo viewer on either
+ * platform does (Photos, Google Photos, Instagram are all black). White also
+ * washes out the photo's own contrast. Black in both themes.
+ */
+export const PhotoBackdrop = '#000';
+
+/**
  * Rarity "heat" scale for the rarity badge — a small chip showing the rarity
  * number 0–5, running 0 = rarest (a true rarity) → 5 = most common. Prominence is
  * *graded*, not just hue: the rare end (0/1) is a SOLID, saturated fill so an

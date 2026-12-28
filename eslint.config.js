@@ -23,7 +23,26 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.ts', 'src/**/*.tsx'],
-    rules: { 'no-restricted-properties': ['error', ...MISSING_FROM_HERMES] },
+    rules: {
+      'no-restricted-properties': ['error', ...MISSING_FROM_HERMES],
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['../*'], message: 'Import from another folder through @/.' }] },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    ignores: ['src/constants/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'Literal[value=/^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$|(rgb|hsl)a?[(])/i]',
+          message: 'Colours come from the tokens in src/constants/theme.ts.',
+        },
+      ],
+    },
   },
   {
     files: ['**/*.ts', '**/*.tsx'],

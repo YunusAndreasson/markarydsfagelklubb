@@ -39,7 +39,7 @@ import { CLOSE, EXPAND } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
 import { ImageFade, Spring } from '@/constants/motion';
 import { SurfaceStyles } from '@/constants/surface';
-import { Spacing } from '@/constants/theme';
+import { PhotoBackdrop, Spacing } from '@/constants/theme';
 import { useImageAspect } from '@/hooks/use-image-aspect';
 import { useTheme } from '@/hooks/use-theme';
 import { sv } from '@/lib/i18n/sv';
@@ -54,14 +54,6 @@ export type PhotoViewProps = {
    *  which otherwise reaches screen readers as an unlabelled blank. */
   label?: string;
 };
-
-/**
- * The fullscreen backdrop is deliberately NOT themed. It used to be a
- * `ThemedView`, i.e. `theme.background` — pure white in light mode, which no
- * photo viewer on either platform does (Photos, Google Photos, Instagram are all
- * black). White also washes out the photo's own contrast. Black in both themes.
- */
-const BACKDROP = '#000';
 
 /** How far a pinch/double-tap may zoom in, relative to the "fit" scale of 1. */
 const MAX_SCALE = 4;
@@ -338,6 +330,6 @@ const styles = StyleSheet.create({
   preview: SurfaceStyles.clippedCard,
   // `aspectRatio` sätts inline från `useImageAspect`.
   image: { width: '100%' },
-  full: { flex: 1, backgroundColor: BACKDROP },
+  full: { flex: 1, backgroundColor: PhotoBackdrop },
   close: { right: Spacing.three },
 });
