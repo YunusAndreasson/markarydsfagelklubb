@@ -22,24 +22,6 @@ export type LocatedLocation = Location & { latitude: number; longitude: number }
 
 export { LOKAL_RADIUS_M, nearestLocationWithin } from '@/lib/lokal-proximity';
 
-type RawLocationRow = {
-  id: number;
-  name: string;
-  description: string | null;
-  latitude: number | null;
-  longitude: number | null;
-};
-
-function toLocation(row: RawLocationRow): Location {
-  return {
-    id: row.id,
-    name: row.name,
-    description: row.description,
-    latitude: row.latitude,
-    longitude: row.longitude,
-  };
-}
-
 /**
  * All saved locations, A–Ö.
  *
@@ -56,8 +38,14 @@ export async function listLocations(): Promise<Location[]> {
     .from('locations')
     .select('id,name,description,latitude,longitude');
   if (error) throw error;
-  return ((data ?? []) as RawLocationRow[])
-    .map(toLocation)
+  return (data ?? [])
+    .map((row) => ({
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      latitude: row.latitude,
+      longitude: row.longitude,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name, 'sv'));
 }
 
@@ -97,12 +85,7 @@ export async function listLocationActivity(): Promise<Record<number, number>> {
     counts[id] = (counts[id] ?? 0) + 1;
   };
 
-  type RawActivityRow = {
-    location_id: number | null;
-    latitude: number | null;
-    longitude: number | null;
-  };
-  for (const row of (obsRes.data ?? []) as RawActivityRow[]) {
+  for (const row of obsRes.data ?? []) {
     if (row.location_id != null) {
       bump(row.location_id);
       continue;
@@ -155,7 +138,7 @@ export async function listCommonLocations(): Promise<CommonLocation[]> {
   if (useRes.error) throw useRes.error;
 
   const uses = new Map<number, number>();
-  for (const row of (useRes.data ?? []) as { location_id: number | null }[]) {
+  for (const row of useRes.data ?? []) {
     if (row.location_id != null) uses.set(row.location_id, (uses.get(row.location_id) ?? 0) + 1);
   }
 

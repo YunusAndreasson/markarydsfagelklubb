@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import type { Tables } from '@/lib/database.types';
 import { LOKAL_RADIUS_M, nearestLocationWithin } from '@/lib/lokal-proximity';
 import { queryKeys } from '@/lib/query/keys';
 import { queryClient } from '@/lib/query-client';
@@ -34,26 +35,10 @@ export type Alert = {
   recipientCount: number | null;
 };
 
-type RawAlertRow = {
-  id: string;
-  observation_id: string | null;
-  location_id: number | null;
-  location_name: string | null;
-  species_id: number | null;
-  species_name: string | null;
-  observer_name: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  count: number | null;
-  observed_at: string | null;
-  sent_at: string;
-  recipient_count: number | null;
-};
-
 const ALERT_SELECT =
   'id,observation_id,location_id,location_name,species_id,species_name,observer_name,latitude,longitude,count,observed_at,sent_at,recipient_count';
 
-function toAlert(row: RawAlertRow): Alert {
+function toAlert(row: Omit<Tables<'alerts'>, 'observer_user_id'>): Alert {
   return {
     id: row.id,
     observationId: row.observation_id,
@@ -113,7 +98,7 @@ export async function listLocationAlerts(locationId: number): Promise<Alert[]> {
   const { data, error } = await query.order('sent_at', { ascending: false });
   if (error) throw error;
 
-  return ((data ?? []) as RawAlertRow[]).map(toAlert).filter((a) => {
+  return (data ?? []).map(toAlert).filter((a) => {
     if (a.locationId != null) return a.locationId === locationId;
     if (a.latitude == null || a.longitude == null) return false;
     // Nearest-wins, exactly like listLocationActivity — a pin between two lokaler

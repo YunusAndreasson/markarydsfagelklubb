@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import type { Tables } from '@/lib/database.types';
 import { queryKeys } from '@/lib/query/keys';
 import { requireUserId } from '@/lib/query/session';
 import { avatarCacheKey, signedUrlFor, signedUrlMap } from '@/lib/query/storage';
@@ -18,15 +19,7 @@ export type MyProfile = {
   phone: string | null;
 };
 
-type RawMyProfileRow = {
-  display_name: string;
-  is_admin: boolean;
-  avatar_path: string | null;
-  phone: string | null;
-  updated_at: string | null;
-};
-
-async function toMyProfile(row: RawMyProfileRow): Promise<MyProfile> {
+async function toMyProfile(row: Omit<Tables<'profiles'>, 'user_id' | 'created_at'>): Promise<MyProfile> {
   return {
     displayName: row.display_name,
     isAdmin: row.is_admin,
@@ -47,7 +40,7 @@ export async function fetchMyProfile(): Promise<MyProfile | null> {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  return toMyProfile(data as RawMyProfileRow);
+  return toMyProfile(data);
 }
 
 export function myProfileQueryOptions(userId: string) {
@@ -75,12 +68,7 @@ export async function fetchProfilesByIds(userIds: string[]): Promise<MemberSumma
     .select('user_id,display_name,avatar_path,updated_at')
     .in('user_id', userIds);
   if (error) throw error;
-  const rows = (data ?? []) as {
-    user_id: string;
-    display_name: string | null;
-    avatar_path: string | null;
-    updated_at: string | null;
-  }[];
+  const rows = data ?? [];
   const byId = new Map(rows.map((r) => [r.user_id, r]));
   const avatarUrls = await signedUrlMap(rows.map((row) => row.avatar_path));
   return userIds.map((userId) => {
@@ -117,5 +105,5 @@ export async function upsertMyProfile(input: UpsertProfileInput): Promise<MyProf
     .select('display_name,is_admin,avatar_path,phone,updated_at')
     .single();
   if (error) throw error;
-  return toMyProfile(data as RawMyProfileRow);
+  return toMyProfile(data);
 }
