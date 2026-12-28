@@ -33,6 +33,8 @@ import {
   setPendingDisplayName,
 } from '@/lib/auth/pending-display-name';
 import { createStrictContext } from '@/lib/create-strict-context';
+import { EMPTY_FILTER } from '@/lib/feed-filter';
+import { setFeedFilter } from '@/lib/feed-filter-store';
 import { persister, queryClient } from '@/lib/query-client';
 import { stopPushRegistration } from '@/lib/push-registration';
 import { unregisterCurrentDeviceToken } from '@/lib/query/push-tokens';
@@ -90,6 +92,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return;
+      // The feed filter lives outside React, so it would pass to the next member.
+      // Reset here to also cover a session that ends without `signOut`.
+      if (!nextSession) setFeedFilter(EMPTY_FILTER);
       setSession(nextSession);
       if (initialSessionResolved) setInitialized(true);
     });
