@@ -15,6 +15,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { FullWindowOverlay } from 'react-native-screens';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -157,7 +158,7 @@ export function ToastHost() {
   const icon: IconName | null =
     toast.tone === 'success' ? CHECK : toast.tone === 'error' ? ALERT : null;
 
-  return (
+  const host = (
     <View
       pointerEvents="box-none"
       style={[styles.host, { top: insets.top + NAV_BAR_HEIGHT + Spacing.two }]}
@@ -193,6 +194,16 @@ export function ToastHost() {
         </PressableScale>
       </Animated.View>
     </View>
+  );
+
+  // iOS presents modal routes above the root view, which would hide the toast
+  // behind the compose and edit modals; the overlay sits in the window itself.
+  // It is modal to VoiceOver unless told otherwise, which would trap the cursor
+  // on the toast.
+  return Platform.OS === 'ios' ? (
+    <FullWindowOverlay unstable_accessibilityContainerViewIsModal={false}>{host}</FullWindowOverlay>
+  ) : (
+    host
   );
 }
 
