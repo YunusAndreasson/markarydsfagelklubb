@@ -21,9 +21,6 @@ export const CHEVRON: IconName = { sf: 'chevron.right', material: 'chevron_right
 /** Selection checkmark, used by radio-style rows (e.g. the appearance picker). */
 export const CHECK: IconName = { sf: 'checkmark', material: 'check' };
 
-/** Forward / start-action arrow on a CTA. */
-export const ARROW_FORWARD: IconName = { sf: 'arrow.right', material: 'arrow_forward' };
-
 /** Quick-add affordance. */
 export const PLUS: IconName = { sf: 'plus', material: 'add' };
 
