@@ -52,6 +52,16 @@ export async function ensureCameraPermission(): Promise<PermissionState> {
   return { granted: res.granted, canAskAgain: res.canAskAgain };
 }
 
+/** Read camera access without prompting, for the return from system Settings. */
+export async function getCameraPermission(): Promise<PermissionState> {
+  try {
+    const res = await ImagePicker.getCameraPermissionsAsync();
+    return { granted: res.granted, canAskAgain: res.canAskAgain };
+  } catch {
+    return { granted: false, canAskAgain: false };
+  }
+}
+
 function firstAsset(result: ImagePicker.ImagePickerResult): RawAsset | null {
   if (result.canceled) return null;
   const asset = result.assets[0];

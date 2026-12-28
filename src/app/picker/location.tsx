@@ -8,7 +8,7 @@
  * Precise placement is a full-screen opaque `Modal`. The chosen `LocationValue`
  * goes back to the report form via the picker bridge. Location is required.
  */
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -34,7 +34,7 @@ import { SurfaceRadius } from '@/constants/surface';
 import { IconSize, Spacing } from '@/constants/theme';
 import { useDelayedFlag } from '@/hooks/use-delayed-flag';
 import { useTheme } from '@/hooks/use-theme';
-import { getCurrentPosition } from '@/lib/geo';
+import { getCurrentPosition, watchGeoPermission } from '@/lib/geo';
 import { hapticSelect } from '@/lib/haptics';
 import { sv } from '@/lib/i18n/sv';
 import { usePickerResult } from '@/lib/picker-bridge';
@@ -70,6 +70,14 @@ export default function LocationPickerSheet() {
   const [nearby, setNearby] = useState<LocatedLocation | null>(null);
   const [recenter, setRecenter] = useState<{ latitude: number; longitude: number; token: number }>();
   const tokenRef = useRef(0);
+
+  // Access can be given in Settings while the notice is up; read it on return.
+  useEffect(() => {
+    if (!blocked) return;
+    return watchGeoPermission((permission) => {
+      if (permission === 'granted') setBlocked(false);
+    });
+  }, [blocked]);
 
   const locationsQuery = useQuery(locationsQueryOptions());
   // ~60 lokaler, fetched once per session — a first-open-only placeholder.

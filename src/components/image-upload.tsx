@@ -32,10 +32,12 @@ import { IconSize, Spacing, SurfaceOverlay } from '@/constants/theme';
 import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { useThemeMode } from '@/hooks/use-theme-mode';
+import { watchOnForeground } from '@/lib/app-state';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
 import { sv } from '@/lib/i18n/sv';
 import {
   ensureCameraPermission,
+  getCameraPermission,
   ImageTooLargeError,
   pickFromLibrary,
   processImage,
@@ -120,6 +122,14 @@ export function ImageUpload({
   const [error, setError] = useState<string | null>(null);
   const [chooserOpen, setChooserOpen] = useState(false);
   const [cameraBlocked, setCameraBlocked] = useState(false);
+
+  // Access can be given in Settings while the notice is up; read it on return.
+  useEffect(() => {
+    if (!cameraBlocked) return;
+    return watchOnForeground(getCameraPermission, (perm) => {
+      if (perm.granted) setCameraBlocked(false);
+    });
+  }, [cameraBlocked]);
 
   // Mint a fresh signed URL for the current value. setState lives only in the async
   // callback — never synchronously in the effect body (cascading-render rule).
