@@ -21,6 +21,13 @@ const {
 const root = path.resolve(__dirname, '..');
 const manifestPath = path.join(root, 'native-runtimes.json');
 
+// app.config.ts puts the Android Maps key from .env in the native config. The key says
+// nothing about which native code a binary holds, and CI and forks don't have it: hashed,
+// they could never match a record made here. An empty value also stops Expo from loading
+// the one in .env. Versions recorded before this (up to 1.1.6) were hashed with the key,
+// so 1.1.6 holds the hash of the same source without it in `withoutMapsKey`.
+process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY = '';
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.some((arg) => arg !== '--record')) throw new Error('Usage: check-runtime.js [--record]');
@@ -55,7 +62,8 @@ async function main() {
     }
     hashes[platform] = fingerprint.hash;
   }
-  const previous = manifest.runtimes[runtime];
+  const recorded = manifest.runtimes[runtime];
+  const previous = recorded?.withoutMapsKey ?? recorded;
   if (previous && (previous.ios !== hashes.ios || previous.android !== hashes.android)) {
     throw new Error(
       `Native source changed within version ${runtime}. Bump the version (npm version patch), then run npm run runtime:record. ` +

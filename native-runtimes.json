@@ -26,7 +26,11 @@
     },
     "1.1.6": {
       "ios": "91d0a60f75cdfaf7aa81e74e6b89d19f9b505892",
-      "android": "49d799fd47e0694333bd82bae9cce30401603ded"
+      "android": "49d799fd47e0694333bd82bae9cce30401603ded",
+      "withoutMapsKey": {
+        "ios": "d1ecec1901ef9373076e82ef10b7754c4a3a8dda",
+        "android": "1e151697bdf22201e981646f54962cd995ff9196"
+      }
     }
   }
 }
