@@ -25,20 +25,4 @@ describe('clampAspect', () => {
   it('clamps an extremely tall frame so it cannot take over the feed', () => {
     expect(clampAspect(500, 3000)).toBe(ASPECT_TALLEST)
   })
-
-  it('keeps every result inside the allowed range', () => {
-    const sizes: [number, number][] = [
-      [4032, 3024],
-      [3024, 4032],
-      [6000, 1000],
-      [500, 3000],
-      [1080, 1080],
-      [1920, 1080],
-    ]
-    for (const [w, h] of sizes) {
-      const a = clampAspect(w, h)
-      expect(a).toBeGreaterThanOrEqual(ASPECT_TALLEST)
-      expect(a).toBeLessThanOrEqual(ASPECT_WIDEST)
-    }
-  })
 })

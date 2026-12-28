@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryClient } from '@/lib/query-client';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from './keys';
-import { feedQueryOptions, memberQueryOptions, observationQueryOptions, type FeedObservation } from './observations';
+import {
+  feedQueryOptions, memberQueryOptions, observationQueryOptions, updateObservation, type FeedObservation,
+} from './observations';
 
 vi.mock('@/lib/query-client', async () => {
   const { QueryClient } = await import('@tanstack/react-query');
@@ -180,5 +182,24 @@ describe('report refresh structural sharing', () => {
     expect(queryClient.getQueryData(options.queryKey)).toBeNull();
     queryClient.setQueryData(options.queryKey, report('a'));
     expect(queryClient.getQueryData(options.queryKey)).toEqual(previous);
+  });
+});
+
+it('saves every edited field, and leaves whether the report was a larm alone', async () => {
+  const eq = vi.fn(async (_column: string, _value: string) => ({ error: null }));
+  const update = vi.fn((_row: unknown) => ({ eq }));
+  vi.mocked(supabase.from).mockReturnValueOnce({ update } as never);
+  const id = '7f3c9a14-9a64-4f8e-9c3b-2a5b1e1f4c10';
+  const observedAt = new Date('2026-11-14T12:00:00Z');
+  await updateObservation({
+    id, observedAt, speciesId: 7, count: 3, latitude: 56.46, longitude: 13.6,
+    comment: ' Två hanar ', activity: 'rastande', alertRequested: false,
+  });
+  expect(supabase.from).toHaveBeenCalledWith('observations');
+  expect(eq).toHaveBeenCalledExactlyOnceWith('id', id);
+  expect(update).toHaveBeenCalledExactlyOnceWith({
+    species_id: 7, count: 3, observed_at: observedAt.toISOString(), location_id: null,
+    latitude: 56.46, longitude: 13.6, comment: 'Två hanar', image_path: null,
+    activity: 'rastande', updated_at: expect.any(String),
   });
 });
