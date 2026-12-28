@@ -75,7 +75,7 @@ There's no web version and no iPad version, and it won't run in Expo Go.
 
 ```sh
 npm ci
-npm run verify   # tsc, ESLint, the deprecated-API check and Vitest
+npm run verify   # the native runtime record, tsc, ESLint, the deprecated-API check and Vitest
 ```
 
 That's what CI runs, and it needs no device or keys. Running the app takes a
@@ -86,9 +86,9 @@ Google Maps key. [AGENTS.md](AGENTS.md) has the setup it's developed with: Linux
 JDK 17.
 
 `expo-dev-client` supplies the development launcher and debugging tools. On
-Linux, `npm run android` pins JDK 17 and uses Expo's agent CLI to build when
-needed, bind an emulator, and start Metro. To select the existing QA emulator,
-run `npm run android -- --device emulator-5554`. Native dependency changes need
+Linux, `npm run android` pins JDK 17, uses the connected device or boots the
+first emulator without a window (`MAFK_AVD` names another), builds when needed
+and starts Metro. Native dependency changes need
 a new app version and runtime record before building; `npm run verify` checks
 that boundary.
 

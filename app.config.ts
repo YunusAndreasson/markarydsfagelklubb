@@ -30,12 +30,12 @@ const PHOTOS_PERMISSION =
   'Appen behöver tillgång till dina bilder för att lägga till foton på fynd.';
 const CAMERA_PERMISSION = 'Appen använder kameran för att ta foton på fynd.';
 
-// expo/eas-cli#4715 (open as of 2026-10-24): SDK 58's prebuild names the iOS target
-// "MarkarydsFagelklubb" (å → a), but eas-cli still bundles the SDK 55 name sanitizer,
-// which drops the å and then can't find "MarkarydsFgelklubb" in the Xcode project —
-// every iOS build fails in "Configure Xcode project". An ASCII `name` gives both the
-// same target, and `withDisplayName` puts app.json's real name back wherever people see
-// it. Remove both once eas-cli bundles @expo/config-plugins 58: the target stays the same.
+// expo/eas-cli#4715: SDK 58's prebuild names the iOS target "MarkarydsFagelklubb"
+// (å → a), but eas-cli before 28.3.0 dropped the å, couldn't find "MarkarydsFgelklubb" in
+// the Xcode project and failed every iOS build in "Configure Xcode project". An ASCII
+// `name` gives both the same target, and `withDisplayName` puts app.json's real name back
+// wherever people see it. Remove both together with the next version (they are in the
+// native hash) and raise `cli.version` in eas.json to >= 28.3.0. The target stays the same.
 const asciiName = (name: string) => name.normalize('NFKD').replace(/\p{M}/gu, '');
 
 const withDisplayName: ConfigPlugin<string> = (config, displayName) => {

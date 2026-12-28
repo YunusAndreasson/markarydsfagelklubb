@@ -1,66 +1,50 @@
 # mafk-mobie — agent & contributor guide
 
 **mafk-mobie** is the native **Expo SDK 58** (expo-router) app for **Markaryds
-Fågelklubb** — the mobile sibling of the **mafk** bird-reporting web app. It is
-built by mirroring the engineering patterns of the reference Expo app
-**edenmind-v2**.
+Fågelklubb**: members report birds, and each report reaches the others as a push.
+It was built in the 16 milestones of [MILESTONES.md](MILESTONES.md); code comments
+name them (M5, M14).
 
-Build order lives in **`MILESTONES.md`** (16 dependency-ordered milestones, each
-its own `/plan` run). Read it before starting work.
-
-## Reference projects (read-only inspiration — do not modify)
+## Related projects
 
 | What | Where | Use it for |
 |---|---|---|
-| Product + domain + Swedish copy | `../mafk` (TanStack Start + Drizzle + Supabase web app) | Features, flows, data shapes, copy, validation, brand color |
-| Expo engineering reference | `../edenmind-v2/mobile` (Expo SDK 56) | Structure, routing, Supabase client, theming, primitives, native concerns, EAS |
-
-`../mafk` may be touched only for shared-backend work in **M4** (RLS/policies/seeds).
+| The club's website (Astro) | `../mafk-web` | Shares the database. Its `docs/shared-database.md` says which repo owns which table |
+| Expo engineering reference (read only) | `../edenmind-v2/mobile` | Structure, routing, Supabase client, theming, native concerns, EAS |
 
 ## Locked decisions (do not renegotiate without the user)
 
-1. **Språk.** All UI is **Swedish**. No English fallbacks. Strings come from the
-   web app's `../mafk/src/lib/i18n/sv.ts` (ported in M3).
+1. **Språk.** All UI is **Swedish**, with no English fallbacks. The strings live in
+   `src/lib/i18n/sv.ts`.
 2. **Mobile-first.** Phones held one-handed. Touch targets ≥ 44px. Bottom tab
    navigation. Haptics on meaningful interactions.
-3. **Shared Supabase backend.** Same project as mafk web (ref
-   `zgnmajovyqibgxlcomvb`, eu-north-1). Publishable key ships in the client.
+3. **Shared Supabase backend.** Project `zgnmajovyqibgxlcomvb` (eu-north-1), with
+   the website. The publishable key ships in the client, so **row-level security is
+   the only boundary** between one member and another's data.
 4. **One UI system, one icon set.** Design tokens in `src/constants/`, themed
-   primitives in `src/components/`. No ad-hoc colors (M2).
+   primitives in `src/components/`.
 5. **`auth.*` is owned by Supabase.** Never mutate it.
 
-### The big architectural delta: RLS is now the primary boundary
+## Database changes
 
-mafk web reads only through server functions (Drizzle bypasses RLS), so it
-deferred owner-scoped RLS policies. This app reads/writes Supabase **directly**
-with the publishable key, so **Row Level Security is the real security boundary**
-and must be fully specified + tested (**M4**) before any data-driven screen.
-
-## Native deviations from the web app
-
-Magic-link → **Apple + Google sign-in** (M5) · Leaflet → `react-native-maps`
-(M8) · browser geo → `expo-location` (M8) · file input → `expo-image-picker`
-(M10) · Web Push → `expo-notifications` (M14) · PWA install → removed.
+The SQL in `supabase/` is applied by hand, only when the user approves that change:
+`supabase db query --linked -f <file>`. Never `supabase db push` from here: the
+website's repo owns the migration history.
 
 ## Conventions
 
 - **Identity:** name "Markaryds Fågelklubb", slug/scheme `mafk`, bundle id
-  `nu.markarydsfagelklubb.mafk` (iOS + Android). Locked — used by deep links +
-  OAuth in M5. `app.json` holds the real name; `app.config.ts` hands Expo an
-  ASCII copy ("Markaryds Fagelklubb") and restores the real one as the iOS/Android
-  display name, until expo/eas-cli#4715 is fixed — don't "fix" that, or every iOS
-  EAS build fails with "Could not find target".
-- **Imports:** path aliases `@/*` → `src/*`, `@/assets/*` → `assets/*`.
-- **TypeScript is strict** (see `tsconfig.json`). ESLint is type-aware; use
-  `void promise()` for deliberate fire-and-forget.
-- **Design discipline:** read only what you're changing; trust named tokens.
+  `nu.markarydsfagelklubb.mafk` (iOS + Android). Locked: deep links and sign-in use
+  it. `app.json` holds the real name; `app.config.ts` hands Expo an ASCII copy
+  ("Markaryds Fagelklubb") and restores the real one as the display name, because
+  eas-cli before 28.3.0 failed every iOS build with "Could not find target"
+  (expo/eas-cli#4715). Removing it changes the native config, so do that only
+  together with a new version.
 - **SDK 58:** always consult versioned docs at
   https://docs.expo.dev/versions/v58.0.0/ — APIs drift between SDKs.
 
 ## Local dev (this machine is Linux → Android only)
 
-- Package manager: **npm**.
-- `npm run start` — Metro. `npm run typecheck` — `tsc --noEmit`. `npm run lint`.
 - `npm run verify` — the native runtime gate, typecheck, lint, the deprecated-API check and tests; run before finishing.
 - A native change (a native package, a plugin, native app config) needs a new version (`npm version patch`), then `npm run runtime:record` (`scripts/check-runtime.js`, `native-runtimes.json`). Never edit or replace a recorded hash; `retired` lists the versions shipped before the record existed.
 - `npm run android` — builds + runs the dev client on the Android emulator.
@@ -88,67 +72,54 @@ club's name, emblem and texts and the members' photos, which it doesn't.
 <!-- BEGIN EXPO AGENT CLI MANAGED BLOCK -->
 <!-- Generated by `npx @expo/agent-cli agents:setup`. Everything inside the markers is overwritten on the next run. -->
 
-## Expo project
-
-- Project: mafk-mobie
-- SDK: 58.0.17
-- Native: CNG (no native directories; they are generated by `npx expo prebuild`)
-- Expo Go: not compatible (5 reasons; needs a development build, run `npx @expo/agent-cli status --json` for the details)
-- Dev client: `expo-dev-client` is not installed
-
 ## Commands
 
-For the operations listed below, use `@expo/agent-cli` in place of the equivalent commands elsewhere in this file or in loaded skills. Package installation still uses Expo’s SDK-compatible version resolution. Use `bunx` instead of `npx` when `bun.lock` is present.
+For the operations listed below, use `@expo/agent-cli` in place of the equivalent commands elsewhere in this file or in loaded skills. Use `bunx` instead of `npx` when `bun.lock` is present.
 
-Most commands take `--json` for a machine-readable report.
+- `npx @expo/agent-cli status` — the SDK version, the native directories, whether Expo Go can run the app, and suggested next steps
+- `npx @expo/agent-cli install <pkg>` — install a package at the version this SDK wants, and report what it changes natively. `install --fix` repairs incompatible versions.
+- `npx @expo/agent-cli dev --ios` (or `--android` or `--web`) — get the app onto a device: it prints the plan, then runs it, and builds only when the project needs a build. Add `--plan` to print the steps without running them.
+- If Metro is running when you add a platform-specific file (such as `*.web.ts`) or add, edit, or remove Metro config, run `npx @expo/agent-cli dev:stop` and repeat the original dev or start command before checking the app.
+- `npx @expo/agent-cli smoke --ios` (or `--android`) — the gate before you are done: the dev server bundles, the app is up, and nothing threw. It also saves a screenshot of the app and prints its path; open it to check what the screen shows.
 
-- `npx @expo/agent-cli status` — where the project is right now, and what would happen next: which sources changed since the last build, whether an update can ship over the air, and whether EAS already has a build for this fingerprint
-- `npx @expo/agent-cli status --json` — the same report as one object, with the raw project probe under `probe`
-- `npx @expo/agent-cli status --assert js-only` — a gate on what a change costs: exit 20 when it costs more than the class named, 22 when nothing could be measured, 0 otherwise
-- `npx @expo/agent-cli dev --android` — get the app onto that platform's device: it prints the plan, then runs it. The platform flag (--ios, --android, --web) is required; add --plan to print the steps without running them
-- `npx @expo/agent-cli start` — `expo start` and nothing else: a dev server no planning may touch
-- `npx @expo/agent-cli install <pkg>` — install a package and report what it changes natively
-- `npx @expo/agent-cli install --fix` — fix incompatible package versions using Expo's SDK-compatible version resolution
-- `npx @expo/agent-cli lint` — run the project's Expo lint command
-- `npx @expo/agent-cli doctor` — diagnose dependency and configuration issues with expo-doctor
-- `npx @expo/agent-cli typecheck` — run the TypeScript compiler of this project as a gate: exit 20 with the diagnostics, exit 0 when there are none. A bundle that builds and an app that does not throw do not cover this.
-- `npx @expo/agent-cli runtime:eval <js>` — evaluate JavaScript in the running app
-- `npx @expo/agent-cli runtime:errors` — collect the runtime errors of the running app
-- `npx @expo/agent-cli navigate <route>` — open a route as a deep link on a device
-- `npx @expo/agent-cli runtime:tree` — what is on the screen of the running app, by testID
-- `npx @expo/agent-cli runtime:tap <testID>` — tap an element; `--verify` reports what changed
-- `npx @expo/agent-cli runtime:type <text> --testID <id>` — type into an input
-- `npx @expo/agent-cli skills:list` — the agent skills the installed packages ship
-- `npx @expo/agent-cli new <dir>` / `npx @expo/agent-cli deploy` — create a project headlessly / deploy web and native
-- `npx @expo/agent-cli smoke --android` — the whole gate in one command: the dev server bundles, the app is up, and nothing threw
+For everything else, run `npx @expo/agent-cli help workflow`: the other commands in order, the exit codes, and the `--json` contract. `npx @expo/agent-cli help <command>` gives the options and examples of one command.
 
 ## Expo docs
 
-The full Expo docs for this project’s SDK can be local Markdown files.
-- `npx @expo/agent-cli docs:sync` downloads them and prints two directories: all docs, and this SDK’s API reference. Grep those directories.
-- `npx @expo/agent-cli docs:search <query>` returns ranked pages with file paths and line numbers.
-Links in the docs point to `https://docs.expo.dev/<path>.md`. To read one locally, open `<path>.md` in the docs directory that `docs:sync` printed.
-Prefer the local docs over web fetches of docs.expo.dev.
+- `npx @expo/agent-cli docs:search <query>` detects the project’s SDK, downloads missing docs, and returns ranked matches with local file paths and line numbers.
+- `npx @expo/agent-cli docs:sync` downloads or refreshes the docs without a search.
+
+Both commands print the docs root and the selected SDK’s API reference directory. Skip other SDKs under `versions/`. Prefer local files over web requests. For `https://docs.expo.dev/<path>.md`, open `<path>.md` under the docs root.
 
 ## Devices
 
-Run `npx @expo/agent-cli dev` before `navigate`, `runtime:reload` or `runtime:stop`, or they refuse with `NO_BOUND_DEVICE` and name the command. Never boot, shut down or delete a simulator named `agent-cli …` yourself, and never kill an emulator instance started with `-read-only`; it may be bound to another worktree.
+Each worktree gets its own device: `dev` and `smoke` create or reuse a simulator or emulator bound to this worktree, and `navigate` and the `runtime:*` commands use that device. Agents in parallel worktrees do not share one.
+Run `npx @expo/agent-cli dev --ios` (or `--android`) before `navigate`, `runtime:reload` or `runtime:stop`, or they refuse with `NO_BOUND_DEVICE` and name the command. Never boot, shut down or delete a simulator named `agent-cli …` yourself, and never kill an emulator instance started with `-read-only`; it may be bound to another worktree.
 
 ## Expo skills
 
-For Expo or EAS work, start with the `expo-overview` skill when it is available in your agent’s skill list. It routes your goal to the relevant Expo or EAS skill. Then read any matching package skills listed below for guidance specific to the installed packages.
+For work on Expo apps or Expo Services, start with the `expo-overview` skill. If unavailable, ask the user whether to run `npx @expo/agent-cli agents:setup` to install Expo skills for their user account. Then read any relevant package skills listed below.
 
 <!-- BEGIN EXPO PACKAGE SKILLS -->
+
 ## Package skills
 
-Before using or modifying a package listed below, read its relevant skill for package-specific guidance. Each link for a row opens the same skill.
+Before using or modifying a package listed below, read its relevant skill for package-specific guidance.
 
 | Package | Skill | Read |
 | --- | --- | --- |
-| expo-sqlite | expo-sqlite | [.claude/skills/expo-sqlite/SKILL.md](.claude/skills/expo-sqlite/SKILL.md) |
+| expo-sqlite | expo-sqlite | [node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md](node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md) |
 
 Run `npx @expo/agent-cli skills:sync` after changing dependencies to refresh this index. Run `npx @expo/agent-cli skills:list` to see available package skills.
+
 <!-- END EXPO PACKAGE SKILLS -->
 
 Commands end with a `Suggested next:` section — suggested follow-up commands, not required steps. Run one only when it serves your current goal.
+
+## Feedback
+
+If an Expo tool, skill, or doc leaves you guessing, forces a workaround, or gives incorrect guidance, offer to send feedback with `npx @expo/agent-cli feedback`.
+
+Never include secrets or personal data. Show the user the message and get their consent before sending. If they decline, do not ask again this session.
+
 <!-- END EXPO AGENT CLI MANAGED BLOCK -->

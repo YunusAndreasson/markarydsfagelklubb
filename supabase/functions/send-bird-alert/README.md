@@ -1,15 +1,15 @@
-# send-bird-alert — M14 push fan-out (hand-off)
+# send-bird-alert — M14 push fan-out
 
 Sends an Expo push to every member's device **except the reporter's** when a
 native client creates an observation with `alert_requested = true`. The client
 calls it fire-and-forget after the insert (`supabase.functions.invoke`), so it
 never touches the `observations` insert path the web app depends on.
 
-This is **authored, not deployed** — deploying it (plus the projectId + FCM
-credentials below) is the M14 hand-off, consistent with how M5 OAuth creds and
-M8's Maps key were deferred.
+It is live. Only the reporter can send their own report, once: a call without a
+member's session gets 401, someone else's report 403, and a repeated call is
+skipped. `index.test.ts` holds that; `npm run verify` runs it.
 
-## Bring it live
+## How it was set up
 
 1. **EAS project id** (also needed for M16). The native client can't get a push
    token without it:
