@@ -278,7 +278,8 @@ export const sv = {
     // "fre 31 maj 14:30". Årtal visas bara om det inte är innevarande år.
     timeFriendly: (d: Date, now: Date = new Date()) => {
       const time = formatTime(d)
-      const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+      // En kalenderdag bakåt, inte 24 timmar: dygnen då klockan ställs om har 23 eller 25.
+      const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
       if (d.toDateString() === now.toDateString()) return `Idag ${time}`
       if (d.toDateString() === yesterday.toDateString()) return `Igår ${time}`
       const date = d.getFullYear() === now.getFullYear() ? formatWeekday(d) : formatDateWithYear(d)

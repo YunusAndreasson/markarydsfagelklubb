@@ -23,13 +23,6 @@ describe('activityLabel', () => {
     expect(() => label.localeCompare('Rastande', 'sv')).not.toThrow()
   })
 
-  it('keeps a list of mixed known/unknown activities sortable', () => {
-    const sorted = ['rastande', 'enHeltNyAktivitet', 'häckande']
-      .map((value) => ({ value, label: activityLabel(value) }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'sv'))
-    expect(sorted.map((o) => o.value)).toHaveLength(3)
-  })
-
   // The other direction from the regression above: `activityLabel` protects us
   // from values the build PREDATES, but the picker still does a direct
   // `sv.observation.activity[value]` lookup over ACTIVITIES (picker/activity.tsx)
@@ -44,33 +37,28 @@ describe('activityLabel', () => {
 })
 
 describe('Swedish date formatting', () => {
-  const cases = [
-    [new Date(2026, 10, 15, 0, 5), new Date(2026, 10, 15, 12)],
-    [new Date(2026, 10, 14, 23, 59), new Date(2026, 10, 15, 12)],
-    [new Date(2026, 9, 25, 2, 30), new Date(2026, 10, 15, 12)],
-    [new Date(2026, 2, 29, 3, 30), new Date(2026, 10, 15, 12)],
-    [new Date(2025, 11, 31, 23, 59), new Date(2026, 0, 1, 12)],
-    [new Date(2024, 1, 29, 9, 35), new Date(2026, 10, 15, 12)],
-  ]
-
-  it.each(cases)('preserves date and time copy for %s', (date, now) => {
-    const time = date.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })
-    const weekday = date.toLocaleDateString('sv-SE', { weekday: 'short', day: 'numeric', month: 'short' })
-    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000)
-    const friendly = date.toDateString() === now.toDateString()
-      ? `Idag ${time}`
-      : date.toDateString() === yesterday.toDateString()
-        ? `Igår ${time}`
-        : `${date.toLocaleDateString('sv-SE', date.getFullYear() === now.getFullYear()
-          ? { weekday: 'short', day: 'numeric', month: 'short' }
-          : { day: 'numeric', month: 'short', year: 'numeric' })} ${time}`
-
-    expect(sv.feed.timeOnly(date)).toBe(time)
+  it.each([
+    ['just after midnight', new Date(2026, 10, 15, 0, 5), 'sön 15 nov.', 'Idag 00:05'],
+    ['just before midnight', new Date(2026, 10, 14, 23, 59), 'lör 14 nov.', 'Igår 23:59'],
+    ['earlier this year', new Date(2026, 9, 25, 2, 30), 'sön 25 okt.', 'sön 25 okt. 02:30'],
+    ['another year', new Date(2024, 1, 29, 9, 35), 'tors 29 feb.', '29 feb. 2024 09:35'],
+  ])('writes %s the Swedish way', (_when, date, weekday, friendly) => {
+    const now = new Date(2026, 10, 15, 12)
+    expect(sv.feed.timeOnly(date)).toBe(friendly.slice(-5))
     expect(sv.feed.weekday(date)).toBe(weekday)
-    expect(sv.feed.fullDateTime(date)).toBe(date.toLocaleString('sv-SE', {
-      weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-    }))
+    expect(sv.feed.fullDateTime(date)).toBe(`${weekday} ${friendly.slice(-5)}`)
     expect(sv.observation.timeFriendly(date, now)).toBe(friendly)
+  })
+
+  it('calls the previous calendar day Igår when the clocks change and at New Year', () => {
+    const friendly = (date: string, now: string) =>
+      sv.observation.timeFriendly(new Date(date), new Date(now))
+    // 23 hours long: 24 hours before 00:30 on Monday is Saturday.
+    expect(friendly('2026-03-29T12:00+02:00', '2026-03-30T00:30+02:00')).toBe('Igår 12:00')
+    expect(friendly('2026-03-28T12:00+01:00', '2026-03-30T00:30+02:00')).toBe('lör 28 mars 12:00')
+    // 25 hours long: 24 hours before 23:30 on Sunday is still Sunday.
+    expect(friendly('2026-10-24T12:00+02:00', '2026-10-25T23:30+01:00')).toBe('Igår 12:00')
+    expect(friendly('2025-12-31T23:59+01:00', '2026-01-01T12:00+01:00')).toBe('Igår 23:59')
   })
 
   it('recreates cached formats after the device timezone changes', () => {
