@@ -4,7 +4,7 @@
 -- is no moment without a policy.
 --
 -- Apply to the shared project by hand:
---   supabase db query --linked -f supabase/migrations/20261228014800_expo_push_tokens_rls_initplan.sql
+--   supabase db query --remote -f supabase/migrations/20261228014800_expo_push_tokens_rls_initplan.sql
 -- No type or client change goes with it. Safe to run twice.
 
 begin;
