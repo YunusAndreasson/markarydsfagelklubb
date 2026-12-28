@@ -38,7 +38,7 @@ await admin.from('observations')
 ```
 
 This is a **shared-backend product decision** — confirm with the club before
-deploying.
+changing it.
 
 ## Deploy
 

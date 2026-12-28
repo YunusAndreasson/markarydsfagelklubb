@@ -1,8 +1,10 @@
+import type { QueryData } from '@supabase/supabase-js';
 import { queryOptions } from '@tanstack/react-query';
 
 import { queryClient } from '@/lib/query-client';
 import { reportQueryPolicy } from '@/lib/query-policy';
 import { queryKeys } from '@/lib/query/keys';
+import { shareMemberFeed, shareObservation, shareObservationList, type MemberFeed } from '@/lib/query/observation-sharing';
 import { requireUserId } from '@/lib/query/session';
 import { avatarCacheKey, signedUrlFor, signedUrlMap } from '@/lib/query/storage';
 import { supabase } from '@/lib/supabase';
@@ -64,36 +66,14 @@ export type MemberProfile = {
 // from observations.user_id → profiles.user_id (both point at auth.users), so
 // the observer profile can't be PostgREST-embedded — we batch-fetch profiles by
 // user_id and merge (see `toFeedObservations`).
+//
+// One literal, not a concatenation: supabase-js reads the row type out of it.
 const OBSERVATION_SELECT =
-  'id,user_id,observed_at,count,comment,latitude,longitude,image_path,activity,created_at,' +
-  'species_id,species(swedish_name,scientific_name,rarity),' +
-  'location_id,locations(name,latitude,longitude)';
+  'id,user_id,observed_at,count,comment,latitude,longitude,image_path,activity,created_at,species_id,species(swedish_name,scientific_name,rarity),location_id,locations(name,latitude,longitude)';
 
-type RawObservationRow = {
-  id: string;
-  user_id: string;
-  observed_at: string;
-  count: number;
-  comment: string | null;
-  latitude: number | null;
-  longitude: number | null;
-  image_path: string | null;
-  activity: string | null;
-  created_at: string;
-  species_id: number;
-  species: { swedish_name: string; scientific_name: string; rarity: number | null } | null;
-  location_id: number | null;
-  locations: { name: string; latitude: number | null; longitude: number | null } | null;
-};
+const selectObservations = () => supabase.from('observations').select(OBSERVATION_SELECT);
 
-type RawProfileRow = {
-  user_id: string;
-  display_name: string | null;
-  avatar_path: string | null;
-  phone: string | null;
-  /** Versions the avatar cache key — see `avatarCacheKey`. */
-  updated_at: string | null;
-};
+type ObservationRow = QueryData<ReturnType<typeof selectObservations>>[number];
 
 /** ISO timestamp `days` days ago — the lower bound for the rolling feed/activity
  *  windows. Shared with `locations.ts` (per-lokal activity). */
@@ -106,7 +86,7 @@ export function sinceIso(days: number): string {
  * then map to FeedObservation[]. One profiles query + one batched signed-URL
  * call regardless of row count.
  */
-async function toFeedObservations(rows: RawObservationRow[]): Promise<FeedObservation[]> {
+async function toFeedObservations(rows: ObservationRow[]): Promise<FeedObservation[]> {
   if (rows.length === 0) return [];
 
   const userIds = [...new Set(rows.map((r) => r.user_id))];
@@ -118,9 +98,7 @@ async function toFeedObservations(rows: RawObservationRow[]): Promise<FeedObserv
     .select('user_id,display_name,avatar_path,phone,updated_at')
     .in('user_id', userIds);
   if (profileError) throw profileError;
-  const profiles = new Map<string, RawProfileRow>(
-    ((profileRows ?? []) as RawProfileRow[]).map((p) => [p.user_id, p]),
-  );
+  const profiles = new Map((profileRows ?? []).map((p) => [p.user_id, p]));
 
   const urls = await signedUrlMap([
     ...rows.map((r) => r.image_path),
@@ -159,18 +137,22 @@ async function toFeedObservations(rows: RawObservationRow[]): Promise<FeedObserv
 
 /** The whole club's feed, last 14 days (web `listFeedFn`). */
 export async function listFeed(): Promise<FeedObservation[]> {
-  const { data, error } = await supabase
-    .from('observations')
-    .select(OBSERVATION_SELECT)
+  const { data, error } = await selectObservations()
     .gte('observed_at', sinceIso(FEED_WINDOW_DAYS))
     .order('observed_at', { ascending: false })
     .limit(FEED_LIMIT);
   if (error) throw error;
-  return toFeedObservations((data ?? []) as unknown as RawObservationRow[]);
+  return toFeedObservations(data ?? []);
 }
 
 export function feedQueryOptions() {
-  return queryOptions({ ...reportQueryPolicy, queryKey: queryKeys.feed, queryFn: listFeed });
+  return queryOptions({
+    ...reportQueryPolicy,
+    queryKey: queryKeys.feed,
+    queryFn: listFeed,
+    structuralSharing: (previous, next) =>
+      shareObservationList(previous as FeedObservation[] | undefined, next as FeedObservation[]),
+  });
 }
 
 /** A member's profile + their observations, last 14 days (`fetchMemberFeedFn`). */
@@ -183,9 +165,7 @@ export async function fetchMemberFeed(
       .select('display_name,avatar_path,phone,updated_at')
       .eq('user_id', userId)
       .maybeSingle(),
-    supabase
-      .from('observations')
-      .select(OBSERVATION_SELECT)
+    selectObservations()
       .eq('user_id', userId)
       .gte('observed_at', sinceIso(FEED_WINDOW_DAYS))
       .order('observed_at', { ascending: false })
@@ -194,14 +174,8 @@ export async function fetchMemberFeed(
   if (profileResult.error) throw profileResult.error;
   if (observationsResult.error) throw observationsResult.error;
 
-  const profileRow = profileResult.data;
-  const obsRows = observationsResult.data;
-
-  const observations = await toFeedObservations((obsRows ?? []) as unknown as RawObservationRow[]);
-  const memberRow = profileRow as Pick<
-    RawProfileRow,
-    'display_name' | 'avatar_path' | 'phone' | 'updated_at'
-  > | null;
+  const memberRow = profileResult.data;
+  const observations = await toFeedObservations(observationsResult.data ?? []);
   // Build the avatar URL on its own statement first. Keeping the `await` inside
   // the object literal of a ternary branch (`memberRow ? { …: await … } : null`)
   // mis-compiles under this SDK's Hermes async transform — the whole object
@@ -225,6 +199,8 @@ export function memberQueryOptions(userId: string) {
     ...reportQueryPolicy,
     queryKey: queryKeys.member(userId),
     queryFn: () => fetchMemberFeed(userId),
+    structuralSharing: (previous, next) =>
+      shareMemberFeed(previous as MemberFeed | undefined, next as MemberFeed),
     // Seed from the feed cache so the member screen paints instantly with the
     // rows (and observer identity) the user just tapped through from; the real
     // fetch replaces it. MUST return undefined (not `{ profile: null }`) when
@@ -251,14 +227,12 @@ export function memberQueryOptions(userId: string) {
 
 /** A single observation with the same joined shape (`fetchObservationFn`). */
 export async function fetchObservation(id: string): Promise<FeedObservation | null> {
-  const { data, error } = await supabase
-    .from('observations')
-    .select(OBSERVATION_SELECT)
+  const { data, error } = await selectObservations()
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const [observation] = await toFeedObservations([data as unknown as RawObservationRow]);
+  const [observation] = await toFeedObservations([data]);
   return observation ?? null;
 }
 
@@ -267,6 +241,9 @@ export function observationQueryOptions(id: string) {
     ...reportQueryPolicy,
     queryKey: queryKeys.observation(id),
     queryFn: () => fetchObservation(id),
+    structuralSharing: (previous, next) => next === null
+      ? null
+      : shareObservation(previous as FeedObservation | null | undefined, next as FeedObservation),
     // Feed rows already contain the complete detail shape. Share their actual
     // freshness so a recently refreshed feed doesn't trigger another row/profile/
     // signed-URL fetch on every first visit. Old persisted feeds still revalidate.

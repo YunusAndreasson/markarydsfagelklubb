@@ -29,8 +29,8 @@ Some behaviour is deliberate and changes to it need a strong case:
 - The UI is Swedish, with no English fallbacks.
 - It's native only, for iPhone and Android, with no web build.
 - Colours and sizes come from the tokens in `src/constants/`, never ad hoc.
-- `app.config.ts` gives EAS an ASCII copy of the app's name until
-  expo/eas-cli#4715 is fixed. Changing it breaks every iOS build.
+- `app.config.ts` gives EAS an ASCII copy of the app's name. That is part of the
+  native config, so it only changes together with a new version.
 - The database is shared with the website and the members using the app.
   Nothing in `auth` is touched, and schema changes are applied by hand, never
   by CI.

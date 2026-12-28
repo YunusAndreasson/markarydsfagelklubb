@@ -51,10 +51,6 @@ function commit(next: Set<string>): void {
   listeners.forEach((l) => l());
 }
 
-export function isBlocked(userId: string): boolean {
-  return snapshot().has(userId);
-}
-
 export function blockUser(userId: string): void {
   if (snapshot().has(userId)) return;
   const next = new Set(snapshot());

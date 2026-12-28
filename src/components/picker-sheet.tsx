@@ -1,33 +1,17 @@
-/**
- * The app's bottom-anchored picker sheet — a themed wrapper over the native RN
- * `Modal` (no `@gorhom/bottom-sheet`, matching `confirm-sheet.tsx` and the
- * edenmind reference).
- *
- * Motion: `animationType="fade"` so the **scrim fades** in/out (the stock `slide`
- * dragged the opaque backdrop up with the card and read as janky), and the card
- * additionally **springs up + fades** via a Reanimated `entering` — a native sheet
- * feel without the backdrop sliding. The Modal owns the exit timing, so no
- * keep-mounted state machine is needed. A grabber sits on top as the native "this
- * is a sheet" signifier; dismissal is scrim-tap / back / the close button.
- *
- * The card is height-driven up to `maxHeight: 85%`; a `FlatList`/`ScrollView`
- * child then scrolls within the clamped card.
- */
-import { type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheet, Host, RNHostView } from '@expo/ui';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { CLOSE, Icon, type IconName } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
-import { Spring } from '@/constants/motion';
 import { SurfaceRadius } from '@/constants/surface';
 import { IconSize, Spacing, SurfaceOverlay } from '@/constants/theme';
-import { useMotion } from '@/hooks/use-motion';
 import { useTheme } from '@/hooks/use-theme';
 import { useThemeMode } from '@/hooks/use-theme-mode';
 import { sv } from '@/lib/i18n/sv';
+
+const isIOS = Platform.OS === 'ios';
 
 export type PickerSheetProps = {
   visible: boolean;
@@ -36,76 +20,60 @@ export type PickerSheetProps = {
   children: ReactNode;
 };
 
+/** How long a closed sheet's Android host outlives it, so the slide-out finishes. */
+const ANDROID_CLOSE_MS = 500;
+
+/**
+ * Native sheet owns dragging, scrim, back handling and window safe areas.
+ *
+ * The `Host` is only an anchor for the natively presented sheet, and it must
+ * never take a tap meant for the screen under it. Expo UI's host views ignore
+ * `pointerEvents` (`box-none` and `none` alike), and a full-size host left the
+ * observation form dead: on iOS the closed time-picker sheet covered Art, Antal,
+ * Tid…; on Android the image chooser covered "Lägg till bild".
+ * - iOS: an unsized anchor (as Expo UI's own wrapper), always mounted, so
+ *   SwiftUI animates `isPresented` both ways.
+ * - Android: the host has to fill (a zero-size one is detached by
+ *   `removeClippedSubviews`), so it only exists while the sheet is open or
+ *   sliding out, like Expo UI's own Android sheet mounts lazily.
+ */
 export function PickerSheet({ visible, title, onClose, children }: PickerSheetProps) {
   const theme = useTheme();
   const { colorScheme } = useThemeMode();
-  const insets = useSafeAreaInsets();
-  const { motion } = useMotion();
+  const { height } = useWindowDimensions();
+  const [closing, setClosing] = useState(false);
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (wasVisible !== visible) {
+    setWasVisible(visible);
+    setClosing(!visible);
+  }
+  useEffect(() => {
+    if (!closing) return;
+    const timer = setTimeout(() => setClosing(false), ANDROID_CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [closing]);
 
+  if (!isIOS && !visible && !closing) return null;
   return (
-    // The app is edge-to-edge (`edgeToEdgeEnabled`), so `insets.bottom` below is
-    // the nav-bar height. Both *Translucent flags make the modal's own window draw
-    // under the system bars too — without `navigationBarTranslucent` the window
-    // stops at the top of the nav bar, and the card's `insets.bottom` padding then
-    // stacks on top of it as a redundant dead band at the bottom.
-    <Modal
-      visible={visible}
-      animationType="fade"
-      transparent
-      onRequestClose={onClose}
-      statusBarTranslucent
-      navigationBarTranslucent
-    >
-      {/* Keyboard avoidance for the bottom-anchored card. A native `Modal` gets its
-          own window that does NOT honor the Activity's `adjustResize`, so the sheet
-          handles the keyboard itself — Android shrinks the container so the
-          flex-end card rises above the keyboard; iOS lets the scrollable bodies
-          inset themselves (the app's `Screen` pattern). */}
-      <KeyboardAvoidingView
-        style={styles.root}
-        behavior={Platform.OS === 'android' ? 'height' : undefined}
-      >
-        <Pressable
-          style={[styles.backdrop, { backgroundColor: SurfaceOverlay[colorScheme].scrim }]}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={sv.common.close}
-        />
-        <Animated.View
-          entering={motion(
-            FadeInUp.springify()
-              .damping(Spring.snappy.damping)
-              .stiffness(Spring.snappy.stiffness)
-              .mass(Spring.snappy.mass),
-          )}
-          style={[
-            styles.card,
-            {
-              backgroundColor: theme.card,
-              borderColor: theme.border,
-              paddingBottom: insets.bottom + Spacing.three,
-            },
-          ]}
-        >
-          {/* Grabber — the native "this is a sheet" signifier. */}
-          <View style={styles.grabberArea} accessible={false}>
-            <View style={[styles.grabber, { backgroundColor: theme.mutedForeground }]} />
+    <Host style={isIOS ? styles.anchor : StyleSheet.absoluteFill} pointerEvents="none"
+      colorScheme={colorScheme} seedColor={theme.tint}>
+      <BottomSheet isPresented={visible} onDismiss={onClose}
+        containerColor={theme.card} contentColor={theme.foreground}
+        scrimColor={SurfaceOverlay[colorScheme].scrim} contentPadding={0}>
+        <RNHostView matchContents={{ vertical: true }} style={{ width: '100%' }}>
+          <View style={[styles.content, { maxHeight: height * 0.85 }]}>
+            <View style={styles.header}>
+              <ThemedText type="heading" accessibilityRole="header">{title}</ThemedText>
+              <PressableScale variant="icon" onPress={onClose}
+                accessibilityRole="button" accessibilityLabel={sv.common.close}>
+                <Icon name={CLOSE} size={IconSize.close} color={theme.foreground} />
+              </PressableScale>
+            </View>
+            {children}
           </View>
-          <View style={styles.header}>
-            <ThemedText type="card">{title}</ThemedText>
-            <PressableScale
-              variant="icon"
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={sv.common.close}
-            >
-              <Icon name={CLOSE} size={IconSize.close} color={theme.foreground} />
-            </PressableScale>
-          </View>
-          {children}
-        </Animated.View>
-      </KeyboardAvoidingView>
-    </Modal>
+        </RNHostView>
+      </BottomSheet>
+    </Host>
   );
 }
 
@@ -143,42 +111,12 @@ export function SheetActionRow({ icon, label, destructive = false, onPress }: Sh
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  anchor: { position: 'absolute' },
+  content: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.three, gap: Spacing.two },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two, minHeight: 48 },
   actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.three,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: SurfaceRadius.md,
-    minHeight: 56,
-  },
-  card: {
-    maxHeight: '85%',
-    borderTopLeftRadius: SurfaceRadius.lg,
-    borderTopRightRadius: SurfaceRadius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.one,
-    gap: Spacing.two,
-  },
-  grabberArea: {
-    alignItems: 'center',
-    paddingTop: Spacing.one,
-    paddingBottom: Spacing.two,
-  },
-  grabber: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    opacity: 0.4,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
+    flexDirection: 'row', alignItems: 'center', gap: Spacing.three,
+    paddingHorizontal: Spacing.three, paddingVertical: Spacing.three,
+    borderWidth: StyleSheet.hairlineWidth, borderRadius: SurfaceRadius.md, minHeight: 56,
   },
 });

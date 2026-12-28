@@ -21,16 +21,6 @@ export const AvatarSize = {
 } as const;
 
 /**
- * Squircle radii for app-icon-sized rounded squares (App Store / Spotify-style
- * artwork tiles). Avatar discs use `AvatarSize` instead.
- */
-export const IconRadius = {
-  sm: 8,
-  md: 12,
-  lg: 20,
-} as const;
-
-/**
  * Resolve an `Elevation` token to per-platform style. iOS keeps the soft shadow
  * recipe; Android zeroes shadow values and leans on the `elevation` prop so the
  * Material renderer draws its native layer drop.

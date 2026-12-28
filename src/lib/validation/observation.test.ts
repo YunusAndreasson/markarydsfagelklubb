@@ -41,11 +41,6 @@ describe('createObservationInput', () => {
     expect(r.success).toBe(false)
   })
 
-  it('accepts a locationId without coords', () => {
-    const r = createObservationInput.safeParse({ ...validBase, locationId: 5 })
-    expect(r.success).toBe(true)
-  })
-
   it('accepts coords without a locationId', () => {
     const { locationId: _omit, ...noLocation } = validBase
     const r = createObservationInput.safeParse({

@@ -75,7 +75,7 @@ There's no web version and no iPad version, and it won't run in Expo Go.
 
 ```sh
 npm ci
-npm run verify   # tsc, ESLint, the deprecated-API check and Vitest
+npm run verify   # the native runtime record, tsc, ESLint, the deprecated-API check and Vitest
 ```
 
 That's what CI runs, and it needs no device or keys. Running the app takes a
@@ -84,6 +84,13 @@ development build on an Android emulator or iOS simulator, a `.env` made from
 public, and in the website's `wrangler.jsonc`), and for maps on Android a
 Google Maps key. [AGENTS.md](AGENTS.md) has the setup it's developed with: Linux, Android,
 JDK 17.
+
+`expo-dev-client` supplies the development launcher and debugging tools. On
+Linux, `npm run android` pins JDK 17, uses the connected device or boots the
+first emulator without a window (`MAFK_AVD` names another), builds when needed
+and starts Metro. Native dependency changes need
+a new app version and runtime record before building; `npm run verify` checks
+that boundary.
 
 The database is shared with the live website and the members using the app,
 so schema changes in `supabase/` are applied by hand, never by CI.

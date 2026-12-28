@@ -30,12 +30,12 @@ const PHOTOS_PERMISSION =
   'Appen behöver tillgång till dina bilder för att lägga till foton på fynd.';
 const CAMERA_PERMISSION = 'Appen använder kameran för att ta foton på fynd.';
 
-// expo/eas-cli#4715 (open as of 2026-10-24): SDK 58's prebuild names the iOS target
-// "MarkarydsFagelklubb" (å → a), but eas-cli still bundles the SDK 55 name sanitizer,
-// which drops the å and then can't find "MarkarydsFgelklubb" in the Xcode project —
-// every iOS build fails in "Configure Xcode project". An ASCII `name` gives both the
-// same target, and `withDisplayName` puts app.json's real name back wherever people see
-// it. Remove both once eas-cli bundles @expo/config-plugins 58: the target stays the same.
+// expo/eas-cli#4715: SDK 58's prebuild names the iOS target "MarkarydsFagelklubb"
+// (å → a), but eas-cli before 28.3.0 dropped the å, couldn't find "MarkarydsFgelklubb" in
+// the Xcode project and failed every iOS build in "Configure Xcode project". An ASCII
+// `name` gives both the same target, and `withDisplayName` puts app.json's real name back
+// wherever people see it. Remove both together with the next version (they are in the
+// native hash) and raise `cli.version` in eas.json to >= 28.3.0. The target stays the same.
 const asciiName = (name: string) => name.normalize('NFKD').replace(/\p{M}/gu, '');
 
 const withDisplayName: ConfigPlugin<string> = (config, displayName) => {
@@ -80,13 +80,8 @@ export default ({ config }: ConfigContext): ExpoConfig => withDisplayName({
     // EAS projectId (`eas init`) and Android delivery needs FCM creds on the EAS
     // project — see supabase/functions/send-bird-alert/README.md.
     ['expo-notifications', { color: '#137D41', defaultChannel: 'default' }],
-    // AppCheckCore 11.3.0 (pulled transitively by GoogleSignIn) added a dependency on
-    // RecaptchaInterop, which doesn't define modules and breaks pod install for static
-    // Swift pods. Pin the last good version (no Podfile.lock exists under CNG, so
-    // transitive pods float between builds). Revisit when GoogleSignIn requires >11.2.
-    [
-      'expo-build-properties',
-      { ios: { extraPods: [{ name: 'AppCheckCore', version: '= 11.2.0' }] } },
-    ],
+    // The AppCheckCore = 11.2.0 pin (added 2026-06 for a RecaptchaInterop pod-install
+    // failure) was dropped in 1.1.4: GoogleSignIn 10 (google-signin 17) could not find
+    // the AppCheckCore module with it, and edenmind builds the same stack unpinned.
   ] as ExpoConfig['plugins'],
 }, config.name ?? '');

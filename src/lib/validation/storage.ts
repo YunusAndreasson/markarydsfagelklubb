@@ -31,7 +31,4 @@ export const createUploadUrlInput = z.object({
   draftId: z.uuid().optional(),
 })
 
-export const deleteUploadInput = z.object({ path: imagePathSchema })
-export const getSignedUrlInput = z.object({ path: imagePathSchema })
-
 export type CreateUploadUrlInput = z.infer<typeof createUploadUrlInput>

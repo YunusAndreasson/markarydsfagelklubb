@@ -9,5 +9,3 @@ export const emailInput = z.object({
     .toLowerCase()
     .pipe(z.email('Ogiltig e-postadress').max(254, 'E-postadressen är för lång')),
 })
-
-export type EmailInput = z.infer<typeof emailInput>
