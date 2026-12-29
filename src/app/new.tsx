@@ -206,7 +206,6 @@ function buildOptimisticRow(value: ObservationFormValue, userId: string): FeedOb
     comment: value.comment.trim() || null,
     latitude: coords?.latitude ?? null,
     longitude: coords?.longitude ?? null,
-    createdAt: new Date(),
     speciesId: value.speciesId,
     speciesSwedishName: species?.swedishName ?? '…',
     speciesScientificName: species?.scientificName ?? '',

@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode, type Ref } from 'react';
+import { type ReactNode, type Ref } from 'react';
 import {
   Platform,
   RefreshControl,
@@ -30,18 +30,16 @@ import { useTheme } from '@/hooks/use-theme';
  * auto-inset and collapse-on-scroll only track a top-level scrollable. Do NOT
  * wrap this component in another container at the route root.
  */
-export type ScreenProps = Omit<ScrollViewProps, 'contentContainerStyle'> & {
+export type ScreenProps = Omit<ScrollViewProps, 'contentContainerStyle' | 'refreshControl'> & {
   ref?: Ref<ScrollViewInstance>;
   inset?: 'tab' | 'sub';
   /**
    * Turn on pull-to-refresh. Pass the screen's refetch (`query.refetch`, or a
    * `() => Promise.all([...])` for several) — `Screen` owns the gesture state and
    * the themed spinner, so every list refreshes with the same feel and the same
-   * failure toast. Prefer this over building a `refreshControl` by hand.
+   * failure toast.
    */
   refresh?: () => Promise<unknown>;
-  /** Escape hatch for a non-standard control; `refresh` covers the normal case. */
-  refreshControl?: ReactElement;
   /**
    * Keep a focused input above the keyboard (iOS insets the scroll content for
    * it). Opt-in: only screens with text inputs need it. Leaving it ON for
@@ -76,7 +74,6 @@ export function Screen({
   ref,
   inset = 'tab',
   refresh,
-  refreshControl,
   keyboardAware = false,
   bottomInset = false,
   contentContainerStyle,
@@ -103,19 +100,17 @@ export function Screen({
 
   // Always called; inert until a `refresh` is supplied.
   const { refreshing, onRefresh } = usePullToRefresh(refresh ?? NO_REFRESH);
-  const control =
-    refreshControl ??
-    (refresh ? (
-      <RefreshControl
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-        // tintColor drives the iOS spinner; colors + progressBackgroundColor are
-        // the Android pair — without them Android shows the stock palette.
-        tintColor={theme.tint}
-        colors={[theme.tint]}
-        progressBackgroundColor={theme.card}
-      />
-    ) : undefined);
+  const control = refresh ? (
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+      // tintColor drives the iOS spinner; colors + progressBackgroundColor are
+      // the Android pair — without them Android shows the stock palette.
+      tintColor={theme.tint}
+      colors={[theme.tint]}
+      progressBackgroundColor={theme.card}
+    />
+  ) : undefined;
 
   return (
     <ScrollView

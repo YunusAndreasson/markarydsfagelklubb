@@ -45,7 +45,7 @@ website's repo owns the migration history.
 
 ## Local dev (this machine is Linux → Android only)
 
-- `npm run verify` — the native runtime gate, typecheck, lint, the deprecated-API check and tests; run before finishing.
+- `npm run verify` — the native runtime gate, typecheck, lint, unused code (`npm run deadcode`, knip), the deprecated-API check and tests; run before finishing.
 - A native change (a native package, a plugin, native app config) needs a new version (`npm version patch`), then `npm run runtime:record` (`scripts/check-runtime.js`, `native-runtimes.json`). Never edit or replace a recorded hash; `retired` lists the versions shipped before the record existed.
 - `npm run android` — builds + runs the dev client on the Android emulator.
   **JDK 17 is required** (`/usr/lib/jvm/java-17-openjdk`); the default `java` is

@@ -6,7 +6,7 @@ import { sv } from '@/lib/i18n/sv';
  * with a recognizable message ("Network request failed", "Failed to fetch",
  * timeouts, aborts). Used to pick connection-specific error copy on bad networks.
  */
-export function isNetworkError(error: unknown): boolean {
+function isNetworkError(error: unknown): boolean {
   const message = (error instanceof Error ? error.message : String(error ?? '')).toLowerCase();
   return (
     message.includes('network request failed') ||

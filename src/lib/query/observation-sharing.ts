@@ -8,8 +8,8 @@ export type MemberFeed = {
 };
 
 /** Query's default structural sharing only compares JSON values. Dates parsed
- * from an unchanged report are fresh objects on every fetch, so normalize those
- * two fields before comparing everything else (including new signed URLs). */
+ * from an unchanged report are fresh objects on every fetch, so normalize that
+ * field before comparing everything else (including new signed URLs). */
 export function shareObservation(
   previous: FeedObservation | null | undefined,
   next: FeedObservation,
@@ -19,8 +19,6 @@ export function shareObservation(
     ...next,
     observedAt: previous.observedAt.getTime() === next.observedAt.getTime()
       ? previous.observedAt : next.observedAt,
-    createdAt: previous.createdAt.getTime() === next.createdAt.getTime()
-      ? previous.createdAt : next.createdAt,
   });
 }
 

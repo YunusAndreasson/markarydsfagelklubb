@@ -1,5 +1,5 @@
 # Verify every push and PR with `npm run verify`, the same command as locally:
-# TypeScript, ESLint, the deprecated-API check and Vitest.
+# TypeScript, ESLint, knip (unused code), the deprecated-API check and Vitest.
 #
 # Deliberately NOT here:
 # - Builds and store submissions. Those run on EAS, started from the

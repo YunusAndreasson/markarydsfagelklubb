@@ -27,7 +27,7 @@ import { type ReactElement } from 'react';
 import { ActivityIndicator, Platform, StyleSheet } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
-import { PressableScale, type PressableScaleHaptic } from '@/components/pressable-scale';
+import { PressableScale } from '@/components/pressable-scale';
 import { ThemedText } from '@/components/themed-text';
 import { SurfaceRadius } from '@/constants/surface';
 import { Spacing } from '@/constants/theme';
@@ -54,8 +54,6 @@ export type HeaderButtonProps = {
   icon?: IconName;
   /** Glyph tint (defaults to the brand tint). */
   iconColor?: string;
-  /** Override the glyph size inside the box. Defaults to {@link ICON_GLYPH}. */
-  iconSize?: number;
   /** SF Symbol weight (iOS), e.g. `heavy` for a bold "+". Ignored on Android. */
   iconWeight?: SymbolWeight;
   /** Fill the box as a solid brand-green circle (the primary create mini-FAB).
@@ -63,10 +61,6 @@ export type HeaderButtonProps = {
   disc?: boolean;
   /** Filled text action for a screen's primary submit. */
   primary?: boolean;
-  /** Haptic intent. Bar actions are silent by default (the platform already
-   *  ticks on navigation); pass `'press'` on a genuinely meaningful one, e.g.
-   *  the create action that opens the composer. */
-  haptic?: PressableScaleHaptic;
 };
 
 export function HeaderButton({
@@ -76,11 +70,9 @@ export function HeaderButton({
   disabled,
   icon,
   iconColor,
-  iconSize = ICON_GLYPH,
   iconWeight,
   disc,
   primary = false,
-  haptic = false,
 }: HeaderButtonProps) {
   const theme = useTheme();
   // No internal padding on icon actions — the fixed square box IS the padding,
@@ -93,7 +85,8 @@ export function HeaderButton({
       // An icon-only action uses the `icon` variant (larger hit-slop, opacity dim
       // on press); a text action stays `link`.
       variant={icon ? 'icon' : primary ? 'button' : 'link'}
-      haptic={haptic}
+      // Bar actions are silent: the platform already ticks on navigation.
+      haptic={false}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
@@ -106,7 +99,7 @@ export function HeaderButton({
       ]}
     >
       {icon ? (
-        <Icon name={icon} size={iconSize} weight={iconWeight} color={iconColor ?? theme.tint} />
+        <Icon name={icon} size={ICON_GLYPH} weight={iconWeight} color={iconColor ?? theme.tint} />
       ) : (
         <ThemedText type="smallBold" themeColor={primary ? 'primaryForeground' : 'tint'} numberOfLines={1}>
           {title}

@@ -64,7 +64,6 @@
  * Reduce-motion is intentionally *not* gated here. Reduce Motion controls visual
  * motion; iOS exposes a separate "System Haptics" toggle and Android a "Touch
  * feedback" toggle, both of which the native engines above honor at the OS layer.
- * The in-app Haptics preference is the only thing that flips `enabled` below.
  *
  * Safe to call from a Reanimated worklet only via `scheduleOnRN` — these touch the
  * JS bridge and must run on the JS thread.
@@ -74,17 +73,6 @@ import { Platform } from 'react-native';
 
 const isAndroid = Platform.OS === 'android';
 
-// Gated by the user's "Haptics" preference. A preferences provider pushes the
-// stored value here via `setHapticsEnabled` (added with Settings in M7), so call
-// sites (including the Reanimated worklet ones invoked through `scheduleOnRN`) stay
-// unchanged and simply no-op when haptics are turned off.
-let enabled = true;
-
-/** Enable/disable all haptics app-wide. Driven by the Haptics preference. */
-export function setHapticsEnabled(value: boolean): void {
-  enabled = value;
-}
-
 /**
  * Play one intent on whichever engine the current platform owns: the iOS UIKit
  * generator (`ios` thunk, only invoked on iOS) or the Android native constant
@@ -92,7 +80,6 @@ export function setHapticsEnabled(value: boolean): void {
  * unsupported device, which we swallow.
  */
 function play(ios: () => Promise<void>, android: Haptics.AndroidHaptics): void {
-  if (!enabled) return;
   (isAndroid ? Haptics.performAndroidHapticsAsync(android) : ios()).catch(() => {});
 }
 

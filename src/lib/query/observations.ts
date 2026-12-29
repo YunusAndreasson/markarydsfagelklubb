@@ -35,7 +35,6 @@ export type FeedObservation = {
   comment: string | null;
   latitude: number | null;
   longitude: number | null;
-  createdAt: Date;
   speciesId: number;
   speciesSwedishName: string;
   speciesScientificName: string;
@@ -71,7 +70,7 @@ export type MemberProfile = {
 //
 // One literal, not a concatenation: supabase-js reads the row type out of it.
 const OBSERVATION_SELECT =
-  'id,user_id,observed_at,count,comment,latitude,longitude,image_path,activity,created_at,species_id,species(swedish_name,scientific_name,rarity),location_id,locations(name,latitude,longitude)';
+  'id,user_id,observed_at,count,comment,latitude,longitude,image_path,activity,species_id,species(swedish_name,scientific_name,rarity),location_id,locations(name,latitude,longitude)';
 
 const selectObservations = () => supabase.from('observations').select(OBSERVATION_SELECT);
 
@@ -117,7 +116,6 @@ async function toFeedObservations(rows: ObservationRow[]): Promise<FeedObservati
       comment: row.comment,
       latitude: row.latitude,
       longitude: row.longitude,
-      createdAt: new Date(row.created_at),
       speciesId: row.species_id,
       speciesSwedishName: row.species?.swedish_name ?? '',
       speciesScientificName: row.species?.scientific_name ?? '',
@@ -138,7 +136,7 @@ async function toFeedObservations(rows: ObservationRow[]): Promise<FeedObservati
 }
 
 /** The whole club's feed, last 14 days (web `listFeedFn`). */
-export async function listFeed(): Promise<FeedObservation[]> {
+async function listFeed(): Promise<FeedObservation[]> {
   const { data, error } = await selectObservations()
     .gte('observed_at', sinceIso(FEED_WINDOW_DAYS))
     .order('observed_at', { ascending: false })
@@ -158,7 +156,7 @@ export function feedQueryOptions() {
 }
 
 /** A member's profile + their observations, last 14 days (`fetchMemberFeedFn`). */
-export async function fetchMemberFeed(
+async function fetchMemberFeed(
   userId: string,
 ): Promise<{ profile: MemberProfile | null; observations: FeedObservation[] }> {
   const [profileResult, observationsResult] = await Promise.all([
@@ -228,7 +226,7 @@ export function memberQueryOptions(userId: string) {
 }
 
 /** A single observation with the same joined shape (`fetchObservationFn`). */
-export async function fetchObservation(id: string): Promise<FeedObservation | null> {
+async function fetchObservation(id: string): Promise<FeedObservation | null> {
   const { data, error } = await selectObservations()
     .eq('id', id)
     .maybeSingle();

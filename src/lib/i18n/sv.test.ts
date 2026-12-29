@@ -44,9 +44,7 @@ describe('Swedish date formatting', () => {
     ['another year', new Date(2024, 1, 29, 9, 35), 'tors 29 feb.', '29 feb. 2024 09:35'],
   ])('writes %s the Swedish way', (_when, date, weekday, friendly) => {
     const now = new Date(2026, 10, 15, 12)
-    expect(sv.feed.timeOnly(date)).toBe(friendly.slice(-5))
-    expect(sv.feed.weekday(date)).toBe(weekday)
-    expect(sv.feed.fullDateTime(date)).toBe(`${weekday} ${friendly.slice(-5)}`)
+    expect(sv.feed.lastUpdated(date)).toBe(`Senast uppdaterat: ${weekday} ${friendly.slice(-5)}`)
     expect(sv.observation.timeFriendly(date, now)).toBe(friendly)
   })
 
@@ -74,19 +72,20 @@ describe('Swedish date formatting', () => {
       const date = new Date('2026-11-15T12:00:00Z')
       const timeOptions = { hour: '2-digit', minute: '2-digit' } as const
       const stockholmTime = new DateTimeFormat('sv-SE', { ...timeOptions, timeZone: timezone }).format(date)
-      expect(sv.feed.timeOnly(date)).toBe(stockholmTime)
+      expect(sv.observation.timeFriendly(date, date)).toBe(`Idag ${stockholmTime}`)
       timezone = 'America/New_York'
       const newYorkTime = new DateTimeFormat('sv-SE', { ...timeOptions, timeZone: timezone }).format(date)
       expect(newYorkTime).not.toBe(stockholmTime)
-      expect(sv.feed.timeOnly(date)).toBe(stockholmTime)
+      expect(sv.observation.timeFriendly(date, date)).toBe(`Idag ${stockholmTime}`)
       expect(constructor).toHaveBeenCalledOnce()
 
       resetDateFormatters()
-      expect(sv.feed.timeOnly(date)).toBe(newYorkTime)
+      expect(sv.observation.timeFriendly(date, date)).toBe(`Idag ${newYorkTime}`)
       expect(constructor).toHaveBeenCalledTimes(2)
-      expect(sv.feed.weekday(date)).toBe(new DateTimeFormat('sv-SE', {
+      const newYorkDay = new DateTimeFormat('sv-SE', {
         weekday: 'short', day: 'numeric', month: 'short', timeZone: timezone,
-      }).format(date))
+      }).format(date)
+      expect(sv.observation.timeFriendly(date, new Date('2026-11-18T12:00:00Z'))).toBe(`${newYorkDay} ${newYorkTime}`)
     } finally {
       constructor.mockRestore()
       resetDateFormatters()
@@ -96,9 +95,7 @@ describe('Swedish date formatting', () => {
   it('retains the previous nonthrowing behavior for invalid dates', () => {
     const date = new Date(NaN)
     const invalid = date.toLocaleString('sv-SE')
-    expect(sv.feed.timeOnly(date)).toBe(invalid)
-    expect(sv.feed.weekday(date)).toBe(invalid)
-    expect(sv.feed.fullDateTime(date)).toBe(invalid)
+    expect(sv.feed.lastUpdated(date)).toBe(`Senast uppdaterat: ${invalid}`)
     expect(sv.observation.timeFriendly(date)).toBe(`${invalid} ${invalid}`)
   })
 })

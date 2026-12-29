@@ -12,7 +12,7 @@
  */
 
 /** Club website root. */
-export const CLUB_WEBSITE_URL = 'https://markarydsfagelklubb.nu';
+const CLUB_WEBSITE_URL = 'https://markarydsfagelklubb.nu';
 
 /** Published privacy policy (store-required). */
 export const PRIVACY_POLICY_URL = `${CLUB_WEBSITE_URL}/integritetspolicy-markaryds-fagelklubb-appen/`;

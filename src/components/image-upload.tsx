@@ -64,8 +64,6 @@ export type ImageUploadProps = {
   /** Prevent saving the parent record before its photo operation finishes. */
   onBusyChange?: (busy: boolean) => void;
   purpose: 'observation' | 'avatar';
-  /** Observation draft id (generated here when omitted). */
-  draftId?: string;
   shape?: ImageShape;
   /** A signed URL the parent already holds (e.g. `profile.avatarUrl`) — avoids re-minting. */
   previewUrl?: string | null;
@@ -77,7 +75,6 @@ export type ImageUploadProps = {
    * are still cleaned up immediately.
    */
   preservePath?: string | null;
-  invalid?: boolean;
   disabled?: boolean;
   /** Render only the chooser sheet (no inline preview/links). Drive via `ref.open()`. */
   headless?: boolean;
@@ -91,11 +88,9 @@ export function ImageUpload({
   onChange,
   onBusyChange,
   purpose,
-  draftId: propDraftId,
   shape = 'rectangle',
   previewUrl,
   preservePath,
-  invalid,
   disabled,
   headless = false,
   compactEmpty = false,
@@ -105,7 +100,7 @@ export function ImageUpload({
   const { reduced } = useMotion();
   const isSquare = shape === 'square';
 
-  const draftId = useMemo(() => propDraftId ?? Crypto.randomUUID(), [propDraftId]);
+  const draftId = useMemo(() => Crypto.randomUUID(), []);
 
   const [busy, setBusy] = useState<Busy>('idle');
   function changeBusy(next: Busy) {
@@ -209,7 +204,6 @@ export function ImageUpload({
         createUploadUrl({
           purpose,
           mimeType: picked.mimeType,
-          sizeBytes: picked.sizeBytes,
           draftId: purpose === 'observation' ? draftId : undefined,
         }),
         readBytes(picked.uri),
@@ -261,8 +255,8 @@ export function ImageUpload({
         isSquare ? styles.squarePreview : compact ? styles.compactPreview : styles.rectPreview,
         {
           backgroundColor: compact ? theme.card : theme.muted,
-          borderColor: invalid ? theme.destructive : theme.border,
-          borderWidth: invalid ? 1.5 : StyleSheet.hairlineWidth,
+          borderColor: theme.border,
+          borderWidth: StyleSheet.hairlineWidth,
         },
       ]}
     >

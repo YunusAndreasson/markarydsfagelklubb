@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { foldIncludes, foldSearch } from './search'
+import { foldSearch } from './search'
 
 describe('foldSearch', () => {
   it('lowercases', () => {
@@ -30,27 +30,5 @@ describe('foldSearch', () => {
 
   it('is idempotent', () => {
     expect(foldSearch(foldSearch('Ärtsångare'))).toBe(foldSearch('Ärtsångare'))
-  })
-})
-
-describe('foldIncludes', () => {
-  it('matches a needle typed without diacritics', () => {
-    expect(foldIncludes('Havsörn', 'havsorn')).toBe(true)
-    expect(foldIncludes('Ängabäck', 'angaback')).toBe(true)
-  })
-
-  it('still matches when the needle carries the diacritics', () => {
-    expect(foldIncludes('Havsörn', 'Havsörn')).toBe(true)
-    expect(foldIncludes('Havsörn', 'örn')).toBe(true)
-  })
-
-  it('matches a prefix, mid-word run and the empty needle', () => {
-    expect(foldIncludes('Havsörn', 'havs')).toBe(true)
-    expect(foldIncludes('Havsörn', 'vso')).toBe(true)
-    expect(foldIncludes('Havsörn', '')).toBe(true)
-  })
-
-  it('does not match an unrelated needle', () => {
-    expect(foldIncludes('Havsörn', 'talgoxe')).toBe(false)
   })
 })

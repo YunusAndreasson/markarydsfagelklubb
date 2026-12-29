@@ -88,7 +88,7 @@ describe('detail cache freshness', () => {
 function report(id: string): FeedObservation {
   return {
     id, userId: 'member', observedAt: new Date('2026-11-14T12:00:00Z'),
-    createdAt: new Date('2026-11-14T12:01:00Z'), count: 1, comment: null,
+    count: 1, comment: null,
     latitude: 56, longitude: 13, speciesId: 1, speciesSwedishName: 'Tjäder',
     speciesScientificName: 'Tetrao urogallus', speciesRarity: 4,
     locationId: null, locationName: null, locationLatitude: null, locationLongitude: null,
@@ -115,7 +115,6 @@ describe('report refresh structural sharing', () => {
     { count: 2 },
     { comment: 'Ny kommentar' },
     { observedAt: new Date('2026-11-14T13:00:00Z') },
-    { createdAt: new Date('2026-11-14T12:02:00Z') },
     { imageUrl: 'https://example.test/photo?token=refreshed' },
     { observerAvatarUrl: 'https://example.test/avatar?token=refreshed' },
     { observerDisplayName: 'Nytt namn', observerAvatarCacheKey: 'member/avatar.jpg#2' },
@@ -178,7 +177,6 @@ describe('report refresh structural sharing', () => {
     const edited = queryClient.getQueryData(options.queryKey)!;
     expect(edited.count).toBe(9);
     expect(edited.observedAt).toBe(previous.observedAt);
-    expect(edited.createdAt).toBe(previous.createdAt);
     queryClient.setQueryData(options.queryKey, null);
     expect(queryClient.getQueryData(options.queryKey)).toBeNull();
     queryClient.setQueryData(options.queryKey, report('a'));

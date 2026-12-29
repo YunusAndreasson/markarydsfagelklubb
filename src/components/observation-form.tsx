@@ -53,7 +53,7 @@ export type ObservationFormValue = {
 
 /** A blank create-form value. Reporting always alerts the club (web parity — the
  *  per-report toggle was removed), so `alertRequested` starts true. */
-export function emptyObservation(): ObservationFormValue {
+function emptyObservation(): ObservationFormValue {
   return {
     speciesId: null,
     count: 1,

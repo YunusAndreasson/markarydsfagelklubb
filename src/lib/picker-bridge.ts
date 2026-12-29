@@ -28,13 +28,13 @@ export function requestPick<T>(open: () => void): Promise<T | null> {
 }
 
 /** Resolve the open request with a chosen value. */
-export function resolvePick(value: unknown): void {
+function resolvePick(value: unknown): void {
   pending?.resolve(value);
   pending = null;
 }
 
 /** Resolve the open request as cancelled (no choice). */
-export function cancelPick(): void {
+function cancelPick(): void {
   pending?.resolve(null);
   pending = null;
 }

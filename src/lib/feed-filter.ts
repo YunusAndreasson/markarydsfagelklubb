@@ -60,9 +60,9 @@ export function applyFeedFilter(
   })
 }
 
-export type RarityOption = { level: RarityLevel; count: number }
-export type ActivityOption = { value: Activity; count: number }
-export type LocationOption = { id: number; name: string; count: number }
+type RarityOption = { level: RarityLevel; count: number }
+type ActivityOption = { value: Activity; count: number }
+type LocationOption = { id: number; name: string; count: number }
 
 export type FilterOptions = {
   rarities: RarityOption[]

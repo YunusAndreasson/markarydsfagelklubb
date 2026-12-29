@@ -24,7 +24,7 @@ import { useTheme } from '@/hooks/use-theme';
  * `icon` variant's hitSlop: a viewer's primary control should be easy to *see* and
  * hit, not just generously padded.
  */
-export const FLOATING_CONTROL_SIZE = 44;
+const FLOATING_CONTROL_SIZE = 44;
 
 export function FloatingIconButton({
   icon,

@@ -78,7 +78,7 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
  * and the foreground handler sets `shouldPlaySound: true`, so a standard sound
  * plays whether the app is foreground, background, or killed.)
  */
-export async function ensureAndroidChannel(): Promise<void> {
+async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
     name: 'Fågelnotiser',

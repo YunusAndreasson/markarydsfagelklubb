@@ -11,7 +11,6 @@ function obs(observedAt: Date, idSuffix = ''): FeedObservation {
     comment: null,
     latitude: null,
     longitude: null,
-    createdAt: observedAt,
     speciesId: 1,
     speciesSwedishName: 'Talgoxe',
     speciesScientificName: 'Parus major',

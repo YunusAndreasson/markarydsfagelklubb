@@ -54,11 +54,6 @@ export const SurfaceStyles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     ...elevationStyle(Elevation.raised),
   },
-  focusCard: {
-    borderRadius: SurfaceRadius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    ...elevationStyle(Elevation.elevated),
-  },
   inputSurface: {
     borderRadius: SurfaceRadius.sm,
     borderWidth: 1,

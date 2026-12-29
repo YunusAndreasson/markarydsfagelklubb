@@ -173,7 +173,7 @@ export default function LocationPickerSheet() {
       setMapOpen(false);
       return;
     }
-    choose({ kind: 'coords', latitude: point.latitude, longitude: point.longitude, accuracy: point.accuracy });
+    choose({ kind: 'coords', latitude: point.latitude, longitude: point.longitude });
   }
 
   const markers = point ? [{ id: 'pick', latitude: point.latitude, longitude: point.longitude }] : [];

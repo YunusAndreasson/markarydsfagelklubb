@@ -5,7 +5,7 @@ import { sv } from '@/lib/i18n/sv';
 describe('magic link failure recovery', () => {
   it.each([{ status: 429 }, { code: 'over_email_send_rate_limit' }, { code: 'over_request_rate_limit' }])(
     'explains rate limiting without inventing a reset deadline', (error) => {
-      expect(magicLinkFailure(error)).toEqual({ error: sv.login.errors.rateLimited, rateLimited: true });
+      expect(magicLinkFailure(error)).toEqual({ error: sv.login.errors.rateLimited });
     },
   );
   it('uses safe Swedish copy for other failures', () => {

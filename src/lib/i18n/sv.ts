@@ -33,10 +33,6 @@ const formatFullDateTime = dateFormatter({
 })
 
 export const sv = {
-  app: {
-    name: 'Markaryds Fågelklubb',
-    tagline: 'Fågelrapportering för medlemmar',
-  },
   common: {
     cancel: 'Avbryt',
     close: 'Stäng',
@@ -44,7 +40,6 @@ export const sv = {
     // Skärmläsaretikett för kryssrutan i sökfältet i pickerbladen (Android, där
     // `clearButtonMode` inte finns). Inte "Rensa filter" — det är ett annat fält.
     clearSearch: 'Rensa sökningen',
-    comingSoon: 'Kommer snart',
     refreshFailed: 'Kunde inte uppdatera. Försök igen.',
     // Marker efter etiketten på fält man kan hoppa över (t.ex. bild, kommentar).
     // Bara valfria fält märks — övriga är underförstått obligatoriska (Jakobs lag).
@@ -70,15 +65,12 @@ export const sv = {
     otherMethods: 'Andra sätt att logga in',
     resend: 'Skicka en ny länk',
     resendWait: (seconds: number) => `Du kan be om en ny länk om ${seconds} sekunder.`,
-    title: 'Logga in',
     // Social sign-in (M5) — Apple/Google are primary, e-post är reservväg.
-    continueWithApple: 'Fortsätt med Apple',
     continueWithGoogle: 'Fortsätt med Google',
     withEmail: 'Logga in med e-post',
     or: 'eller',
     emailLabel: 'E-postadress',
     emailPlaceholder: 'du@example.com',
-    emailHelp: 'Vi använder den bara för inloggning.',
     sendLink: 'Skicka inloggningslänk',
     sending: 'Skickar…',
     sentTitle: 'Kolla din e-post',
@@ -96,7 +88,6 @@ export const sv = {
     legalAnd: ' och ',
     legalPrivacy: 'integritetspolicy',
     legalSuffix: '.',
-    signedIn: 'Inloggad.',
     verifying: 'Verifierar inloggningslänk…',
     tryAgain: 'Försök igen',
     errors: {
@@ -138,12 +129,10 @@ export const sv = {
     newObservation: 'Larma',
     mine: 'Min',
     locationOnMap: 'På karta',
-    refreshed: 'Observationerna uppdaterade',
     count: (n: number) => (n === 1 ? '1 individ' : `${n} individer`),
-    timeOnly: formatTime,
     // Kort relativ tid för kortens hörn: "nu", "5m sedan", "2h sedan", "3d sedan",
     // "8v sedan", "1år sedan". "sedan" gör det tydligare att det är förfluten tid;
-    // exakt tid finns kvar via `timeFriendly` / `fullDateTime`.
+    // exakt tid finns kvar via `timeFriendly`.
     timeAgo: (d: Date, now: Date = new Date()) => {
       const sec = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000))
       if (sec < 60) return 'nu'
@@ -156,13 +145,8 @@ export const sv = {
       if (day < 365) return `${Math.floor(day / 7)}v sedan`
       return `${Math.floor(day / 365)}år sedan`
     },
-    weekday: formatWeekday,
-    fullDateTime: formatFullDateTime,
-    observerDialogTitle: 'Kontakta observatören',
     callButton: (name: string) => `Ring ${name}`,
     callButtonGeneric: 'Ring',
-    phoneMissing: 'Den här medlemmen har inte lagt till något telefonnummer.',
-    close: 'Stäng',
     unknownObserver: 'Okänd observatör',
     reportedBy: (name: string) => `Rapporterad av ${name}`,
   },
@@ -256,11 +240,8 @@ export const sv = {
     speciesUnlistedHint: 'Art som saknas i listan – beskriv den i kommentaren',
     speciesOther: 'Övrigt (ej fågel)',
     speciesOtherHint: 'Något annat än en fågel – beskriv det i kommentaren',
-    required: 'Obligatoriskt',
-    optional: 'Valfritt',
     errors: {
       speciesMissing: 'Välj en art.',
-      countTooLow: 'Antal måste vara minst 1.',
       locationMissing: 'Markera platsen på kartan.',
       activityMissing: 'Välj vad fågeln gjorde.',
       // Sammanfattande toast vid ofullständig rapport — så att felet inte bara är
@@ -271,9 +252,7 @@ export const sv = {
     countDecrease: 'Minska antal',
     countIncrease: 'Öka antal',
     countEditHint: 'Tryck för att skriva antal',
-    activityClear: 'Inget valt',
     timeLabel: 'Tid',
-    timeNow: 'Nu',
     // Läsvänlig svensk tid utan årtals-brus: "Idag 14:30", "Igår 09:15",
     // "fre 31 maj 14:30". Årtal visas bara om det inte är innevarande år.
     timeFriendly: (d: Date, now: Date = new Date()) => {
@@ -287,27 +266,20 @@ export const sv = {
     },
     locationLabel: 'Plats',
     locationPlaceholder: 'Välj plats',
-    locationFromList: 'Välj från lista',
     locationListHeader: 'Lokaler',
     locationMapPick: 'Välj på karta',
     locationCurrent: 'Använd min position',
-    locationCurrentDetecting: 'Hämtar position…',
     // Snap: din GPS-position ligger nära en namngiven lokal → föreslå den.
     locationNearby: (name: string) => `Du verkar vara vid ${name}`,
     locationUseNearby: (name: string) => `Använd ${name}`,
     locationUseExact: 'Använd exakt plats',
-    locationUpdate: 'Uppdatera position',
-    locationRemove: 'Ta bort position',
-    locationNone: 'Ingen plats angiven',
     locationPickHint: 'Tryck på kartan för att markera fyndplatsen — eller använd din position.',
     locationDragHint: 'Dra nålen för att finjustera platsen.',
     locationAccuracy: (m: number) => `Noggrannhet ±${Math.round(m)} m`,
-    locationCleared: 'Plats borttagen',
     mapExpand: 'Förstora kartan',
     mapClose: 'Stäng karta',
     photoExpand: 'Förstora bilden',
     photoClose: 'Stäng bild',
-    locationGpsError: 'Kunde inte hämta din position.',
     // OS:et frågar inte igen efter ett blockat medgivande, så vi hänvisar till
     // enhetens inställningar.
     locationBlockedHelpNative:
@@ -316,11 +288,9 @@ export const sv = {
     commentPlaceholder: 'T.ex. beteende, miljö, antal hanar/honor, andrahandsuppgift…',
     submitNew: 'Larma',
     submitEdit: 'Spara ändringar',
-    submitting: 'Sparar…',
     deleteButton: 'Radera',
     deleteTitle: 'Radera observationen?',
     deleteConfirm: 'Detta går inte att ångra.',
-    deleting: 'Raderar…',
     // Skydd mot att av misstag stänga formuläret (svep eller Avbryt) med ifyllda
     // uppgifter — samma "Kasta ändringar?"-vana som Mail/Kalender.
     discard: {
@@ -332,8 +302,6 @@ export const sv = {
       editConfirm: 'Kasta ändringar',
       keepEditing: 'Fortsätt',
     },
-    alertLabel: 'Skicka notis till klubben',
-    alertHint: 'Andra medlemmar som aktiverat fågelnotiser får ett pling om detta fynd.',
     // Visas vid rapportknappen så att utskicket inte sker tyst.
     alertCaption: 'Medlemmar med fågelnotiser på får ett pling om det här fyndet.',
     reported: 'Rapporterad.',
@@ -342,10 +310,8 @@ export const sv = {
     alertFailedMessage: 'Din rapport är sparad, men vi kunde inte skicka larmet till klubben.',
     alertRetrying: 'Skickar larmet igen…',
     alertSent: 'Larmet är skickat.',
-    detailTitle: 'Observation',
     editButton: 'Redigera',
     backToFeed: 'Till observationerna',
-    saved: 'Sparad.',
     updated: 'Uppdaterad.',
     deleted: 'Raderad.',
     saveFailed: 'Kunde inte spara observationen.',
@@ -354,7 +320,6 @@ export const sv = {
     imageLabel: 'Bild',
     addComment: 'Lägg till kommentar',
     activityLabel: 'Aktivitet',
-    activityNone: 'Ej angiven',
     activityPlaceholder: 'Välj aktivitet',
     activityPickTitle: 'Välj aktivitet',
     activity: {
@@ -382,9 +347,7 @@ export const sv = {
     remove: 'Ta bort bild',
     compressing: 'Förbereder bild…',
     uploading: 'Laddar upp bild…',
-    loading: 'Laddar bild…',
     tooLarge: 'Bilden är för stor (max 8 MB).',
-    unsupportedType: 'Bildformat stöds inte (JPEG, PNG, WebP, HEIC).',
     uploadFailed: 'Kunde inte ladda upp bild.',
     removeFailed: 'Kunde inte ta bort bild.',
     // Source chooser (M10) — opened from the empty placeholder / "Byt bild".
@@ -399,26 +362,9 @@ export const sv = {
     chooseTitle: 'Välj lokal',
     chooseHelp: 'Flera lokaler ligger nära varandra. Välj den du vill visa.',
     chooseEmpty: 'Inga lokaler att välja mellan.',
-    title: 'Lokaler i Markaryd',
     empty: 'Inga lokaler ännu.',
-    addButton: 'Lägg till lokal',
-    addTitle: 'Ny lokal',
-    nameLabel: 'Namn',
-    namePlaceholder: 'T.ex. Hörlinge ängar',
-    descriptionLabel: 'Beskrivning',
-    descriptionPlaceholder: 'Valfritt',
-    latitudeLabel: 'Latitud',
-    longitudeLabel: 'Longitud',
-    useMyPosition: 'Använd min position',
-    save: 'Spara lokal',
-    saving: 'Sparar…',
-    saved: 'Lokal sparad.',
-    saveFailed: 'Kunde inte spara lokalen.',
-    forbidden: 'Bara administratörer kan lägga till lokaler.',
-    onMapLink: 'Visa på karta',
     // Lokaler-skärmen (kart-vy). Grön pin = aktiv (obs senaste 14 dagarna),
     // grå = inga nya. Tryck på en pin → panel med lokalens larm.
-    loadError: 'Kunde inte hämta lokaler.',
     // Visas som en liten pill över kartan medan registret hämtas — kartan är
     // redan uppe, så en tom karta utan pins såg ut som "här finns inga lokaler".
     loading: 'Hämtar lokaler…',
@@ -435,7 +381,6 @@ export const sv = {
     activityNone: 'Inga observationer senaste 14 dagarna',
     larmsHeader: 'Larm härifrån',
     larmsEmpty: 'Inga larm härifrån ännu.',
-    larmsError: 'Kunde inte hämta larm.',
   },
   profile: {
     autosaveHelp: 'Ändringar sparas automatiskt när du lämnar ett fält.',
@@ -446,7 +391,6 @@ export const sv = {
     nameLabel: 'Namn',
     namePlaceholder: 'Ditt namn',
     phoneLabel: 'Telefonnummer',
-    phoneOptional: 'Valfritt',
     // INTE ett exempelnummer. Ett nummerformat som platshållare ("070-123 45 67")
     // läses som ett redan sparat värde — man ser inte att fältet är tomt, och
     // numret tillhör dessutom en riktig abonnent. En uppmaning istället, som
@@ -454,7 +398,6 @@ export const sv = {
     phonePlaceholder: 'Ditt mobilnummer (valfritt)',
     phoneHelp: 'Andra medlemmar kan ringa dig direkt från en observation.',
     phoneInvalid: 'Telefonnumret ser inte rätt ut.',
-    save: 'Spara',
     saving: 'Sparar…',
     saved: 'Profilen uppdaterades.',
     savedLabel: 'Sparat',
@@ -468,7 +411,6 @@ export const sv = {
     deviceSection: 'Aviseringar och plats',
     deviceFooter: 'Få ett pling vid nya fynd och fyll i fyndplatsen automatiskt när du rapporterar.',
     accountSection: 'Konto',
-    changePhoto: 'Tryck för att byta bild',
     status: { on: 'På', off: 'Av', blocked: 'Blockerad' },
     signOutConfirmTitle: 'Logga ut?',
     signOutConfirmMessage: 'Du kan logga in igen när som helst.',
@@ -503,18 +445,14 @@ export const sv = {
       retry: 'Försök bekräfta fågelnotiser igen',
       cancelEnable: 'Avbryt aktiveringen av fågelnotiser',
       title: 'Fågelnotiser',
-      enabled: 'Notiser aktiverade.',
-      disabled: 'Notiser avstängda.',
     },
     location: {
       title: 'Platsdelning',
-      enabled: 'Platsdelning aktiverad.',
       openSettings: 'Öppna inställningar',
     },
   },
   errors: {
     tryAgain: 'Försök igen',
-    goBack: 'Gå tillbaka',
     somethingWrong: 'Något gick fel',
     // Ingen "sida" och ingen "start" i en app — det här är webbappens 404-text som
     // följde med. `ErrorBlock` visar den under en rubrik med en "Försök igen"-knapp
@@ -526,7 +464,6 @@ export const sv = {
       'Vi når inte servern just nu. Kontrollera din uppkoppling och försök igen.',
   },
   theme: {
-    toggle: 'Växla tema',
     sectionTitle: 'Utseende',
     system: 'System',
     light: 'Ljust',

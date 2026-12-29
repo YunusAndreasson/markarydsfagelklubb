@@ -51,7 +51,7 @@ const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
 
 /** A `cancelled` result means the user dismissed the provider sheet — not an error. */
-export type AuthActionResult = { error?: string; cancelled?: boolean; rateLimited?: boolean };
+export type AuthActionResult = { error?: string; cancelled?: boolean };
 
 type AuthContextValue = {
   session: Session | null;

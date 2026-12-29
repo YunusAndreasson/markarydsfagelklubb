@@ -16,7 +16,7 @@ import { requestPick } from '@/lib/picker-bridge';
 export type LocationValue =
   | { kind: 'none' }
   | { kind: 'saved'; id: number; name: string; latitude?: number; longitude?: number }
-  | { kind: 'coords'; latitude: number; longitude: number; accuracy?: number };
+  | { kind: 'coords'; latitude: number; longitude: number };
 
 export function LocationPicker({
   value,

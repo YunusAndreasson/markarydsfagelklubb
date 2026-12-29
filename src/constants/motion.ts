@@ -12,14 +12,10 @@ import { Easing } from 'react-native-reanimated';
 
 /** Timing durations in ms. Names map to intent, not magnitude. */
 export const Duration = {
-  /** The shortest deliberate beat — a value flip that still wants a transition. */
-  instant: 80,
   /** Default enter/exit + layout reflow. The everyday "Linear" tempo. */
   quick: 160,
   /** System surfaces — modals, toasts, sheet entrances, swipe-commit fling. */
   standard: 220,
-  /** A named, choreographed reveal, not a magic number. */
-  flip: 380,
   /** Skeleton loop dwell — single in/out half-cycle. */
   pulse: 850,
 } as const;
@@ -33,12 +29,10 @@ export const Duration = {
  */
 export const ImageFade = { duration: Duration.quick, skipOnCacheHit: 'all' } as const;
 
-/** Spring configs — three shapes, picked by feel. Add a fourth only when needed. */
+/** Spring configs, picked by feel. Add another only when needed. */
 export const Spring = {
   /** Default — natural settle for entrances and gestures. */
   responsive: { damping: 18, stiffness: 160, mass: 1 },
-  /** Snappier — segmented controls, toggles, sliding indicators. */
-  snappy: { damping: 22, stiffness: 240, mass: 1 },
   /**
    * Press depress + release. Near-critically damped (ζ ≈ 0.84): reaches the
    * depressed state in ~120ms, settles in ~220ms, overshoot under 1 % — a surface
@@ -63,19 +57,11 @@ export const Curve = {
 } as const;
 
 /**
- * List-entrance choreography. `default` reads as a Linear-style cascade without
- * the last row dragging on for a beat. `tight` for dense rows where staggering
- * would feel laggy; `loose` for hero cards or sections that earn the breathing
- * room. The `listEntrance` helper in `lib/motion.ts` caps total delay so a
- * 50-item list doesn't take 2s to settle.
+ * List-entrance choreography: ms between rows. Reads as a Linear-style cascade
+ * without the last row dragging on for a beat; `ListItemEntrance` caps the total
+ * delay so a 50-item list doesn't take 2s to settle.
  */
-export const Stagger = {
-  tight: 30,
-  default: 50,
-  loose: 80,
-} as const;
-
-export type StaggerSpeed = keyof typeof Stagger;
+export const ROW_STAGGER = 50;
 
 /**
  * Skeleton timing — see `useDelayedFlag`, which owns the behaviour.
@@ -118,6 +104,4 @@ export const HitSlop = {
   icon: 12,
   /** Compact text controls — toast Undo, inline links. */
   compact: 8,
-  /** Dense rows — adjacent siblings would overlap with more slop. */
-  dense: 4,
 } as const;

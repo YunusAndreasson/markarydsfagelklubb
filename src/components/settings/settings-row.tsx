@@ -9,7 +9,6 @@
  *
  * Ported from the edenmind reference.
  */
-import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { NativeSwitch } from '@/components/native-switch';
@@ -27,8 +26,6 @@ export type SettingsRowProps = {
   sublabel?: string;
   /** Right-aligned muted value text (e.g. "På", "070-…"). */
   value?: string;
-  /** A custom node rendered in the trailing column. */
-  trailing?: ReactNode;
   accessory?: 'chevron' | 'switch' | 'check' | 'none';
   switchValue?: boolean;
   onSwitchChange?: (next: boolean) => void;
@@ -48,7 +45,6 @@ export function SettingsRow({
   labelNumberOfLines = 1,
   sublabel,
   value,
-  trailing,
   accessory = 'none',
   switchValue,
   onSwitchChange,
@@ -115,7 +111,6 @@ export function SettingsRow({
             disabled={disabled}
           />
         ) : null}
-        {trailing}
       </View>
     </>
   );

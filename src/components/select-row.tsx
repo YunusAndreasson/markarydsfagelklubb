@@ -38,8 +38,6 @@ export type SelectRowProps = {
   onPress: () => void;
   /** `tall` (64px) for two-line rows; `default` (52px) elsewhere. */
   size?: 'default' | 'tall';
-  /** Overrides the announced label when the visible one is abbreviated. */
-  accessibilityLabel?: string;
 };
 
 export function SelectRow({
@@ -50,7 +48,6 @@ export function SelectRow({
   selected,
   onPress,
   size = 'default',
-  accessibilityLabel,
 }: SelectRowProps) {
   const theme = useTheme();
   return (
@@ -63,7 +60,7 @@ export function SelectRow({
       }}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={label}
       pressedBackgroundColor={theme.backgroundSelected}
       style={[
         styles.row,

@@ -75,7 +75,7 @@ There's no web version and no iPad version, and it won't run in Expo Go.
 
 ```sh
 npm ci
-npm run verify   # the native runtime record, tsc, ESLint, the deprecated-API check and Vitest
+npm run verify   # the native runtime record, tsc, ESLint, knip, the deprecated-API check and Vitest
 ```
 
 That's what CI runs, and it needs no device or keys. Running the app takes a

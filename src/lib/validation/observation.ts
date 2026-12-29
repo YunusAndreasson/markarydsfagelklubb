@@ -29,7 +29,7 @@ export type Activity = (typeof ACTIVITIES)[number]
  * fortfarande validerar och visas, men visas inte i picker:n. */
 export const LEGACY_ACTIVITIES = ['spelande'] as const
 
-export const activitySchema = z.enum([...ACTIVITIES, ...LEGACY_ACTIVITIES])
+const activitySchema = z.enum([...ACTIVITIES, ...LEGACY_ACTIVITIES])
 
 const baseObservationFields = {
   speciesId: z.number().int().positive('Välj en art'),

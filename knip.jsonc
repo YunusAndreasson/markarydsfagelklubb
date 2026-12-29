@@ -1,0 +1,20 @@
+// Unused files, exports, types and dependencies (`npm run deadcode`, part of `npm run verify`).
+// Stays at zero: delete what it finds. Add a line here only for something it can't see, with why.
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Generated from the database; it exports every table and enum.
+  "ignore": ["src/lib/database.types.ts"],
+  "ignoreIssues": {
+    // The same file in several apps, so one app's unused export isn't dead.
+    "src/lib/wide-color.ts": ["exports"]
+  },
+  "ignoreDependencies": [
+    // The Edge Functions run on Deno and import `jsr:@supabase/supabase-js`.
+    "jsr",
+    // Only here so npm on Linux locks them for the macOS builders' `npm ci`.
+    "@emnapi/core",
+    "@emnapi/runtime",
+    // Run with npx, see AGENTS.md.
+    "@expo/agent-cli"
+  ]
+}

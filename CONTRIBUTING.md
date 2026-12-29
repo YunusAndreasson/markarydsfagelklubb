@@ -7,8 +7,8 @@ say as well.
 
 ## Build and check
 
-`npm ci`, then `npm run verify`: TypeScript, ESLint, the deprecated-API check
-and Vitest, the same as CI. None of it needs a device or keys. Running the app
+`npm ci`, then `npm run verify`: TypeScript, ESLint, knip (unused code), the
+deprecated-API check and Vitest, the same as CI. None of it needs a device or keys. Running the app
 needs a development build; [AGENTS.md](AGENTS.md) has the setup and the
 conventions.
 

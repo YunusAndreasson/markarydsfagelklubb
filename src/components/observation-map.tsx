@@ -23,10 +23,11 @@ export type ObservationMapProps = {
   latitude: number;
   longitude: number;
   label?: string;
-  height?: number;
 };
 
-export function ObservationMap({ latitude, longitude, label, height = 160 }: ObservationMapProps) {
+const PREVIEW_HEIGHT = 160;
+
+export function ObservationMap({ latitude, longitude, label }: ObservationMapProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [expanded, setExpanded] = useState(false);
@@ -34,8 +35,8 @@ export function ObservationMap({ latitude, longitude, label, height = 160 }: Obs
 
   return (
     <View>
-      <View style={[styles.preview, { height, borderColor: theme.border }]}>
-        <Map markers={markers} center={{ latitude, longitude }} zoom={14} height={height} interactive={false} />
+      <View style={[styles.preview, { height: PREVIEW_HEIGHT, borderColor: theme.border }]}>
+        <Map markers={markers} center={{ latitude, longitude }} zoom={14} height={PREVIEW_HEIGHT} interactive={false} />
         {/* The map view captures touches, so a transparent overlay owns the
             expand tap (the preview is non-interactive anyway). */}
         <Pressable

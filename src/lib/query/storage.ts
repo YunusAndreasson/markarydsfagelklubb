@@ -2,12 +2,10 @@ import { supabase } from '@/lib/supabase';
 import { requireUserId } from '@/lib/query/session';
 import { MIME_TO_EXT, STORAGE_BUCKET, type CreateUploadUrlInput } from '@/lib/validation/storage';
 
-export { STORAGE_BUCKET } from '@/lib/validation/storage';
-
 /** Signed-download URL lifetime (matches the web: 1 hour). */
-export const SIGNED_DOWNLOAD_TTL_SECONDS = 3600;
+const SIGNED_DOWNLOAD_TTL_SECONDS = 3600;
 
-export type UploadTarget = { path: string; signedUrl: string; token: string };
+export type UploadTarget = { path: string; token: string };
 
 /**
  * A stable `expo-image` cache key for an avatar.
@@ -96,7 +94,7 @@ export async function createUploadUrl(input: CreateUploadUrlInput): Promise<Uplo
     .from(STORAGE_BUCKET)
     .createSignedUploadUrl(path, { upsert: true });
   if (error || !data) throw new Error(error?.message ?? 'Kunde inte skapa uppladdningslänk');
-  return { path, signedUrl: data.signedUrl, token: data.token };
+  return { path, token: data.token };
 }
 
 /**

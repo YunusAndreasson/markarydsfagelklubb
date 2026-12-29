@@ -8,12 +8,10 @@
  * Ported from the edenmind reference; `error` support added for inline (autosave)
  * validation feedback.
  */
-import { type Ref } from 'react';
 import {
   StyleSheet,
   TextInput,
   View,
-  type TextInputInstance,
   type TextInputProps,
 } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -29,14 +27,13 @@ import { sv } from '@/lib/i18n/sv';
 export type SettingsSaveState = 'saving' | 'saved' | 'error';
 
 export type SettingsFormInputProps = TextInputProps & {
-  ref?: Ref<TextInputInstance>;
   label: string;
   error?: string | null;
   saveState?: SettingsSaveState;
   onRetry?: () => void;
 };
 
-export function SettingsFormInput({ ref, label, error, saveState, onRetry, style, ...rest }: SettingsFormInputProps) {
+export function SettingsFormInput({ label, error, saveState, onRetry, style, ...rest }: SettingsFormInputProps) {
   const theme = useTheme();
   // Gated like every other inline-error entrance in the app (`picker-field`,
   // `text-field`) — this one had drifted off both the token and the gate.
@@ -58,7 +55,6 @@ export function SettingsFormInput({ ref, label, error, saveState, onRetry, style
         ) : null}
       </View>
       <TextInput
-        ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={theme.mutedForeground}
         // Cap Dynamic Type like the app's body inputs so the row keeps its rhythm.

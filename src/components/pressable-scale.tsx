@@ -28,9 +28,9 @@
  * Under reduced motion the scale drops; the opacity dim and the tint stay so users
  * still see the press.
  *
- * Important: the *animated* path (anything with a scale, i.e. variant=button or
- * an explicit `pressScale`) must pass a **static** `style` array to the
- * underlying `AnimatedPressable`. Reanimated's `createAnimatedComponent` wraps
+ * Important: the *animated* path (every variant with a scale) must pass a
+ * **static** `style` array to the underlying `AnimatedPressable`.
+ * Reanimated's `createAnimatedComponent` wraps
  * Pressable and silently drops the function-form `style={({pressed}) => ...}`
  * callback when the component sits inside a Reanimated-animated parent
  * (`Animated.View` with `layout`, `ReanimatedSwipeable`, etc). Symptom: the
@@ -58,7 +58,7 @@ import { hapticCommit, hapticPress, hapticSelect } from '@/lib/haptics';
 /** Module-level so the non-animated path doesn't allocate a style each render. */
 const DIMMED_STYLE = { opacity: Opacity.disabled } as const;
 
-export type PressableScaleVariant = 'button' | 'card' | 'row' | 'icon' | 'link';
+type PressableScaleVariant = 'button' | 'card' | 'row' | 'icon' | 'link';
 export type PressableScaleHaptic = 'press' | 'select' | 'commit' | false;
 
 export type PressableScaleProps = Omit<PressableProps, 'style' | 'children' | 'onPress'> & {
@@ -75,11 +75,6 @@ export type PressableScaleProps = Omit<PressableProps, 'style' | 'children' | 'o
    * voice when it genuinely changes state rather than navigating.
    */
   haptic?: PressableScaleHaptic;
-  /** Override the variant's press delay in ms. See `PressDelay`. */
-  pressDelay?: number;
-  /** Override the variant's default press scale (e.g. so high-frequency taps
-   *  don't fatigue the hand). */
-  pressScale?: number;
   /** Background while pressed. Optional tint layered over the `card`/`row` scale
    *  — pass it on surfaces that have their own background to tint (list rows);
    *  omit it on image/hero cards where the scale is the feedback. */
@@ -89,7 +84,7 @@ export type PressableScaleProps = Omit<PressableProps, 'style' | 'children' | 'o
    *  applied value — so when a caller tints with `pressedBackgroundColor` we must
    *  always return a concrete resting color (else the tint sticks, e.g. after a tap
    *  navigates away). Defaults to `'transparent'` (correct for rows with no own bg);
-   *  surfaces with a background (e.g. ListCard) pass their card color. */
+   *  surfaces with a background (e.g. ObservationCard) pass their card color. */
   restingBackgroundColor?: string;
   /**
    * Render at the disabled opacity.
@@ -101,9 +96,8 @@ export type PressableScaleProps = Omit<PressableProps, 'style' | 'children' | 'o
    * `SettingsRow` had exactly that, which is why a disabled button still looked
    * fully enabled.
    *
-   * It is deliberately NOT derived from `disabled`: `ListCard` passes
-   * `disabled` to mean "this card isn't interactive", and dimming those would
-   * wash out ordinary content.
+   * It is deliberately NOT derived from `disabled`: that can also mean "not
+   * interactive", and dimming those would wash out ordinary content.
    */
   dimmed?: boolean;
 };
@@ -142,8 +136,6 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function PressableScale({
   variant = 'button',
   haptic,
-  pressScale,
-  pressDelay,
   pressedBackgroundColor,
   restingBackgroundColor = 'transparent',
   dimmed,
@@ -158,10 +150,9 @@ export function PressableScale({
 }: PressableScaleProps) {
   const { reduced } = useMotion();
   const defaults = VARIANT_DEFAULTS[variant];
-  const effectiveScale = pressScale ?? defaults.scale;
+  const effectiveScale = defaults.scale;
   const effectiveOpacity = defaults.opacity;
   const effectiveHitSlop = hitSlop ?? defaults.hitSlop;
-  const effectivePressDelay = pressDelay ?? defaults.pressDelay;
   // `??`, not `||` — an explicit `haptic={false}` must beat the variant default,
   // and `false` is a meaningful value here rather than "unset".
   const effectiveHaptic = haptic ?? defaults.haptic;
@@ -250,7 +241,7 @@ export function PressableScale({
           onPressOut?.(e);
         }}
         hitSlop={effectiveHitSlop}
-        unstable_pressDelay={effectivePressDelay}
+        unstable_pressDelay={defaults.pressDelay}
         disabled={disabled}
         // STATIC style array — see the file-header note. A function form
         // (`({pressed}) => [...]`) silently breaks inside Reanimated-animated
@@ -272,7 +263,7 @@ export function PressableScale({
       hitSlop={effectiveHitSlop}
       // Also here: the scroll-start flash is a touch-handling problem, not an
       // animation one, so a reduce-motion user needs the delay just as much.
-      unstable_pressDelay={effectivePressDelay}
+      unstable_pressDelay={defaults.pressDelay}
       disabled={disabled}
       style={({ pressed }) => [
         style,

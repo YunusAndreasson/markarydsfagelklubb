@@ -21,15 +21,12 @@ import { MAX_UPLOAD_BYTES, type AllowedMime } from '@/lib/validation/storage';
 export type ImageShape = 'rectangle' | 'square';
 
 /** A raw asset straight from the picker, before processing. */
-export type RawAsset = { uri: string; width: number; height: number };
+export type RawAsset = { uri: string };
 
-/** An upload-ready JPEG: processed file + the metadata `createUploadUrl` needs. */
+/** An upload-ready JPEG: processed file + the type `createUploadUrl` needs. */
 export type PickedImage = {
   uri: string;
   mimeType: AllowedMime;
-  sizeBytes: number;
-  width: number;
-  height: number;
 };
 
 export type PermissionState = { granted: boolean; canAskAgain: boolean };
@@ -66,7 +63,7 @@ function firstAsset(result: ImagePicker.ImagePickerResult): RawAsset | null {
   if (result.canceled) return null;
   const asset = result.assets[0];
   if (!asset) return null;
-  return { uri: asset.uri, width: asset.width, height: asset.height };
+  return { uri: asset.uri };
 }
 
 /**
@@ -118,7 +115,7 @@ export async function processImage(asset: RawAsset, shape: ImageShape): Promise<
   if (sizeBytes <= 0) throw new Error('Kunde inte läsa bildstorlek');
   if (sizeBytes > MAX_UPLOAD_BYTES) throw new ImageTooLargeError();
 
-  return { uri: result.uri, mimeType: 'image/jpeg', sizeBytes, width: result.width, height: result.height };
+  return { uri: result.uri, mimeType: 'image/jpeg' };
 }
 
 /** Read a local file's raw bytes for the signed-URL upload. */

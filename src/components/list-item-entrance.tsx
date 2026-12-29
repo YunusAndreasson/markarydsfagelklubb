@@ -28,18 +28,16 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Curve, Duration, Stagger, type StaggerSpeed } from '@/constants/motion';
+import { Curve, Duration, ROW_STAGGER } from '@/constants/motion';
 import { useMotion } from '@/hooks/use-motion';
 
 export function ListItemEntrance({
   index,
-  speed = 'default',
   exiting,
   children,
 }: {
-  /** Global stagger position — the row's cascade delay is `index * Stagger[speed]`, capped. */
+  /** Global stagger position — the row's cascade delay is `index * ROW_STAGGER`, capped. */
   index: number;
-  speed?: StaggerSpeed;
   exiting?: ComponentProps<typeof Animated.View>['exiting'];
   children: ReactNode;
 }) {
@@ -51,14 +49,14 @@ export function ListItemEntrance({
       progress.value = 1;
       return;
     }
-    const delay = Math.min(index * Stagger[speed], 240);
+    const delay = Math.min(index * ROW_STAGGER, 240);
     progress.value = withDelay(
       delay,
       withTiming(1, { duration: Duration.quick, easing: Curve.out }),
     );
 
     return () => cancelAnimation(progress);
-  }, [reduced, index, speed, progress]);
+  }, [reduced, index, progress]);
 
   const style = useAnimatedStyle(() => ({
     opacity: progress.value,

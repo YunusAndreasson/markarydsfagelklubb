@@ -31,7 +31,7 @@ function contrast(ink: string, ground: string, space: keyof typeof LUMA, under?:
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-const SURFACES = ['background', 'backgroundGrouped', 'card', 'secondary', 'muted', 'accent'] as const;
+const SURFACES = ['background', 'backgroundGrouped', 'card', 'secondary', 'muted'] as const;
 const INKS = ['foreground', 'mutedForeground', 'tint', 'destructive'] as const;
 const LABELS = [
   ['primaryForeground', 'primary'],

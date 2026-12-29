@@ -43,9 +43,3 @@ export function foldSearch(value: string): string {
   // or normalization was unavailable; map what we know and leave the rest.
   return out.replace(/[^\u0000-\u007f]/g, (c) => FOLD_EXTRA[c] ?? c);
 }
-
-/** True when `haystack` contains `needle`, both folded. Fold the needle once
- *  outside a loop and call {@link foldSearch} on candidates directly instead. */
-export function foldIncludes(haystack: string, needle: string): boolean {
-  return foldSearch(haystack).includes(foldSearch(needle));
-}

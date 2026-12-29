@@ -24,7 +24,6 @@ export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<{
     code?: string;
     error?: string;
-    error_description?: string;
   }>();
   const [exchangeError, setExchangeError] = useState<string | null>(null);
   const handledRef = useRef(false);

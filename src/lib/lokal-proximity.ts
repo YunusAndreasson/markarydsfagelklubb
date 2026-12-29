@@ -10,7 +10,7 @@
  */
 
 /** Great-circle distance between two WGS84 points, in metres (haversine). */
-export function distanceMeters(aLat: number, aLng: number, bLat: number, bLng: number): number {
+function distanceMeters(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const R = 6_371_000;
   const toRad = (d: number) => (d * Math.PI) / 180;
   const dLat = toRad(bLat - aLat);

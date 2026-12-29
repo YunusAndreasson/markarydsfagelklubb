@@ -5,7 +5,6 @@ export const queryKeys = {
   profile: (userId: string) => ['profile', userId] as const,
   species: ['species'] as const,
   locations: ['locations'] as const,
-  locationsCommon: ['locations', 'common'] as const,
   locationsActivity: ['locations', 'activity'] as const,
   feed: ['feed'] as const,
   observation: (id: string) => ['observation', id] as const,

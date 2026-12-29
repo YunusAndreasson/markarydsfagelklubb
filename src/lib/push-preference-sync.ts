@@ -1,5 +1,5 @@
 export type PushPermission = 'granted' | 'denied' | 'undetermined';
-export type PushSyncError = 'enable' | 'disable' | 'unavailable' | null;
+type PushSyncError = 'enable' | 'disable' | 'unavailable' | null;
 type Dependencies = {
   readDesired: () => boolean;
   writeDesired: (enabled: boolean) => void;

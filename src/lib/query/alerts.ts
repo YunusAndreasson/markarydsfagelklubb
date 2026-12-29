@@ -22,37 +22,32 @@ export type Alert = {
   id: string;
   observationId: string | null;
   locationId: number | null;
-  locationName: string | null;
-  speciesId: number | null;
   speciesName: string | null;
-  observerName: string | null;
   /** Snapshotted at send time — lets a pin-drop larm be matched to a nearby lokal. */
   latitude: number | null;
   longitude: number | null;
-  count: number | null;
   observedAt: Date | null;
   sentAt: Date;
-  recipientCount: number | null;
 };
 
 const ALERT_SELECT =
-  'id,observation_id,location_id,location_name,species_id,species_name,observer_name,latitude,longitude,count,observed_at,sent_at,recipient_count';
+  'id,observation_id,location_id,species_name,latitude,longitude,observed_at,sent_at';
 
-function toAlert(row: Omit<Tables<'alerts'>, 'observer_user_id'>): Alert {
+type AlertRow = Pick<
+  Tables<'alerts'>,
+  'id' | 'observation_id' | 'location_id' | 'species_name' | 'latitude' | 'longitude' | 'observed_at' | 'sent_at'
+>;
+
+function toAlert(row: AlertRow): Alert {
   return {
     id: row.id,
     observationId: row.observation_id,
     locationId: row.location_id,
-    locationName: row.location_name,
-    speciesId: row.species_id,
     speciesName: row.species_name,
-    observerName: row.observer_name,
     latitude: row.latitude,
     longitude: row.longitude,
-    count: row.count,
     observedAt: row.observed_at ? new Date(row.observed_at) : null,
     sentAt: new Date(row.sent_at),
-    recipientCount: row.recipient_count,
   };
 }
 

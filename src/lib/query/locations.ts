@@ -5,9 +5,7 @@ import { queryKeys } from '@/lib/query/keys';
 import { queryClient } from '@/lib/query-client';
 import { catalogQueryPolicy, reportQueryPolicy } from '@/lib/query-policy';
 import { sinceIso } from '@/lib/query/observations';
-import { requireUserId } from '@/lib/query/session';
 import { supabase } from '@/lib/supabase';
-import { createLocationInput, type CreateLocationInput } from '@/lib/validation/location';
 
 export type Location = {
   id: number;
@@ -33,7 +31,7 @@ export { LOKAL_RADIUS_M, nearestLocationWithin } from '@/lib/lokal-proximity';
  * `localeCompare(…, 'sv')`; this one just never did, so the picker and the
  * Lokaler map disagreed about the order of the same names.
  */
-export async function listLocations(): Promise<Location[]> {
+async function listLocations(): Promise<Location[]> {
   const { data, error } = await supabase
     .from('locations')
     .select('id,name,description,latitude,longitude');
@@ -106,91 +104,8 @@ export function locationActivityQueryOptions() {
   });
 }
 
-/** A lokal offered as a quick pick — coordinates guaranteed (the pick must be
- *  able to place the map marker). */
-export type CommonLocation = {
-  id: number;
-  name: string;
-  latitude: number;
-  longitude: number;
-};
-
-/** Quick-list cap — the picker shows the most-used lokaler, not the full register. */
-const MAX_COMMON = 15;
-
-/**
- * The lokaler offered as quick picks above the location-picker map: only places
- * where birds have actually been reported (≥ 1 observation) AND that have
- * coordinates, most-used first. Usage is counted over the latest 1000
- * observations so the list tracks where the club actually reports; ties fall
- * back to A–Ö. The list therefore grows by itself as lokaler come into use.
- */
-export async function listCommonLocations(): Promise<CommonLocation[]> {
-  const [locations, useRes] = await Promise.all([
-    queryClient.query(locationsQueryOptions()),
-    supabase
-      .from('observations')
-      .select('location_id')
-      .not('location_id', 'is', null)
-      .order('created_at', { ascending: false })
-      .limit(1000),
-  ]);
-  if (useRes.error) throw useRes.error;
-
-  const uses = new Map<number, number>();
-  for (const row of useRes.data ?? []) {
-    if (row.location_id != null) uses.set(row.location_id, (uses.get(row.location_id) ?? 0) + 1);
-  }
-
-  return locations
-    .filter((l): l is LocatedLocation =>
-      l.latitude != null && l.longitude != null && (uses.get(l.id) ?? 0) > 0,
-    )
-    .sort(
-      (a, b) =>
-        (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'sv'),
-    )
-    .slice(0, MAX_COMMON)
-    .map((l) => ({ id: l.id, name: l.name, latitude: l.latitude, longitude: l.longitude }));
-}
-
-export function commonLocationsQueryOptions() {
-  return queryOptions({
-    ...reportQueryPolicy,
-    queryKey: queryKeys.locationsCommon,
-    queryFn: listCommonLocations,
-    staleTime: 5 * 60 * 1000,
-  });
-}
-
-/** Reports change usage/activity, not the location register itself. Exact keys
- * keep a successful report from triggering another catalog fetch. */
-export function invalidateLocationSummaries(): Promise<void[]> {
-  return Promise.all([
-    queryClient.invalidateQueries({ queryKey: queryKeys.locationsActivity, exact: true }),
-    queryClient.invalidateQueries({ queryKey: queryKeys.locationsCommon, exact: true }),
-  ]);
-}
-
-/**
- * Create a location. Admin-only is enforced by RLS (M4) — the web checked
- * `profiles.is_admin` in a server fn; on mobile the insert policy is the guard,
- * so a non-admin insert is rejected by PostgREST. Returns the new id.
- */
-export async function createLocation(input: CreateLocationInput): Promise<number> {
-  const parsed = createLocationInput.parse(input);
-  const userId = await requireUserId();
-  const { data, error } = await supabase
-    .from('locations')
-    .insert({
-      name: parsed.name,
-      description: parsed.description ?? null,
-      latitude: parsed.latitude ?? null,
-      longitude: parsed.longitude ?? null,
-      created_by_user_id: userId,
-    })
-    .select('id')
-    .single();
-  if (error) throw error;
-  return data.id;
+/** Reports change activity, not the location register itself. The exact key keeps
+ * a successful report from triggering another catalog fetch. */
+export function invalidateLocationSummaries(): Promise<void> {
+  return queryClient.invalidateQueries({ queryKey: queryKeys.locationsActivity, exact: true });
 }

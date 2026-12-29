@@ -17,7 +17,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { sv } from '@/lib/i18n/sv';
 
 /** Diameter of the activity disc — matches the map legend's swatch. */
-export const ACTIVITY_DOT_SIZE = 10;
+const ACTIVITY_DOT_SIZE = 10;
 
 export function ActivityDot({ active }: { active: boolean }) {
   const theme = useTheme();

@@ -59,8 +59,6 @@ export type ObservationCardProps = {
   observation: FeedObservation;
   /** Current user id — marks an own observation in the spoken a11y label ("Min"). */
   currentUserId?: string | null;
-  /** Injectable clock for deterministic time-ago / very-recent in tests/demos. */
-  now?: Date;
   /**
    * Drop the observer footer. Set on a member's own profile, where every card
    * has the same observer — whose name is already the screen's nav title — so
@@ -94,7 +92,6 @@ function PulsingDot() {
 export function ObservationCard({
   observation,
   currentUserId,
-  now,
   hideObserver,
 }: ObservationCardProps) {
   const theme = useTheme();
@@ -104,10 +101,8 @@ export function ObservationCard({
   // feed — stable query data, Compiler-memoized cards, tabs that stay mounted —
   // so "X sedan" froze at whatever it said when the card first painted (measured
   // on device: "46m sedan" on a 71-minute-old fynd). `useNow` ticks every minute
-  // and on every foreground, which is what makes the label true. The `now` prop
-  // still wins, so tests and demos stay deterministic.
-  const tick = useNow();
-  const clock = now ?? tick;
+  // and on every foreground, which is what makes the label true.
+  const clock = useNow();
   const veryRecent = clock.getTime() - observation.observedAt.getTime() < VERY_RECENT_MS;
 
   const level = rarityFor(observation);

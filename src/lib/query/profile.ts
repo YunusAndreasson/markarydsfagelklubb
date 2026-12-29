@@ -31,7 +31,7 @@ async function toMyProfile(row: Omit<Tables<'profiles'>, 'user_id' | 'created_at
 }
 
 /** The signed-in user's profile (`fetchMyProfileFn`). null if not yet created. */
-export async function fetchMyProfile(): Promise<MyProfile | null> {
+async function fetchMyProfile(): Promise<MyProfile | null> {
   const userId = await requireUserId();
   const { data, error } = await supabase
     .from('profiles')

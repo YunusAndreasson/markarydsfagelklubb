@@ -9,7 +9,7 @@ import { useThemeMode } from '@/hooks/use-theme-mode';
 import { hapticSelect } from '@/lib/haptics';
 import { canvasColor } from '@/lib/wide-color';
 
-export type SegmentedOption<T extends string | number> = {
+type SegmentedOption<T extends string | number> = {
   value: T;
   label: string;
 };

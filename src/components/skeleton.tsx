@@ -44,7 +44,6 @@ export type SkeletonProps = {
    *  skeletons that must match the real media's box (no layout nudge on load). */
   aspectRatio?: number;
   radius?: number;
-  style?: StyleProp<ViewStyle>;
 };
 
 export function Skeleton({
@@ -52,7 +51,6 @@ export function Skeleton({
   height = 16,
   aspectRatio,
   radius = SurfaceRadius.xs,
-  style,
 }: SkeletonProps) {
   const theme = useTheme();
   const { reduced } = useMotion();
@@ -83,26 +81,7 @@ export function Skeleton({
           backgroundColor: theme.muted,
         },
         animatedStyle,
-        style,
       ]}
-    />
-  );
-}
-
-/** A card-shaped skeleton (matches the bordered list rows / stat tiles). */
-export function SkeletonCard({
-  height = 64,
-  style,
-}: {
-  height?: DimensionValue;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const theme = useTheme();
-  return (
-    <Skeleton
-      height={height}
-      radius={SurfaceRadius.md}
-      style={[styles.card, { borderColor: theme.border }, style]}
     />
   );
 }
@@ -229,7 +208,6 @@ export function ObservationCardSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: StyleSheet.hairlineWidth, marginBottom: Spacing.two },
   lineBox: { justifyContent: 'center' },
   // Mirrors `SelectRow`'s geometry exactly.
   selectRow: {

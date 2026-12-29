@@ -15,7 +15,6 @@ function obs(partial: Partial<FeedObservation> = {}): FeedObservation {
     comment: null,
     latitude: null,
     longitude: null,
-    createdAt: new Date('2026-05-29T08:00:00+02:00'),
     speciesId: 1,
     speciesSwedishName: 'Talgoxe',
     speciesScientificName: 'Parus major',

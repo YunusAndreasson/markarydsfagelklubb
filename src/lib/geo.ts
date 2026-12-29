@@ -12,7 +12,7 @@ import * as Location from 'expo-location';
 
 import { watchOnForeground } from '@/lib/app-state';
 
-export type GeoPosition = {
+type GeoPosition = {
   latitude: number;
   longitude: number;
   /** Horizontal accuracy radius in metres. */
@@ -71,19 +71,11 @@ function toPosition(pos: Location.LocationObject): GeoPosition {
 }
 
 /**
- * Great-circle distance between two lat/lng points, in metres (haversine). Used
- * to snap a GPS fix to a nearby named lokal in the location picker. Earth radius
- * 6371 km; the small-distance error of a spherical model is negligible at the
- * scale we care about (tens–hundreds of metres).
- */
-export { distanceMeters } from '@/lib/lokal-proximity';
-
-/**
  * Current foreground-location permission as a 4-state value (web parity).
  * `denied` means blocked — the OS won't prompt again; `prompt` means we can still
  * ask (undetermined, or denied-but-can-ask-again).
  */
-export async function getGeoPermission(): Promise<GeoPermission> {
+async function getGeoPermission(): Promise<GeoPermission> {
   try {
     const perm = await Location.getForegroundPermissionsAsync();
     if (perm.status === Location.PermissionStatus.GRANTED) return 'granted';

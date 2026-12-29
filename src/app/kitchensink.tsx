@@ -8,7 +8,6 @@ import { CountStepper } from '@/components/count-stepper';
 import { DateTimePicker } from '@/components/date-time-picker';
 import { ALERT, BLOCKED, FLAG, TRAY } from '@/components/icon';
 import { ImageUpload } from '@/components/image-upload';
-import { ListCard } from '@/components/list-card';
 import { LocationPicker, type LocationValue } from '@/components/location-picker';
 import { Map, type MapMarker } from '@/components/map';
 import { ObservationMap } from '@/components/observation-map';
@@ -20,7 +19,7 @@ import { SettingsGroup } from '@/components/settings/settings-group';
 import { SettingsRow } from '@/components/settings/settings-row';
 import { SectionHeader } from '@/components/section-header';
 import { SelectRow } from '@/components/select-row';
-import { Skeleton, SkeletonCard } from '@/components/skeleton';
+import { Skeleton } from '@/components/skeleton';
 import { SpeciesPicker } from '@/components/species-picker';
 import { StateBlock } from '@/components/state-block';
 import { TextField } from '@/components/text-field';
@@ -50,17 +49,11 @@ import { type Activity } from '@/lib/validation/observation';
 
 const TYPE_LADDER: NonNullable<ThemedTextProps['type']>[] = [
   'display',
-  'title',
-  'subtitle',
   'card',
   'heading',
-  'eyebrow',
   'default',
   'smallBold',
   'small',
-  'link',
-  'linkPrimary',
-  'code',
   'micro',
 ];
 
@@ -212,26 +205,6 @@ export default function KitchenSink() {
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Listrader" />
-        <ListCard title="Steglits" metadata="3 · Förbiflygande" onPress={hapticPress} />
-        <ListCard
-          title="Större hackspett"
-          subtitle="Dendrocopos major"
-          metadata="1 · Stationär"
-          onPress={hapticPress}
-        />
-        <ListCard
-          title="Sjöfågeltornet"
-          density="compact"
-          trailing={
-            <ThemedText type="small" themeColor="mutedForeground">
-              Sparad
-            </ThemedText>
-          }
-        />
-      </View>
-
-      <View style={styles.section}>
         <SectionHeader
           title="Valrader"
           caption="Enkelval i väljarblad — samma geometri som inställningsrader"
@@ -311,7 +284,6 @@ export default function KitchenSink() {
 
       <View style={styles.section}>
         <SectionHeader title="Tillstånd" />
-        <SkeletonCard />
         <View style={styles.skeletonRow}>
           <Skeleton width={120} />
           <Skeleton width={64} />
