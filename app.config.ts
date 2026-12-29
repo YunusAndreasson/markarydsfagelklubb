@@ -75,11 +75,15 @@ export default ({ config }: ConfigContext): ExpoConfig => withDisplayName({
         microphonePermission: false,
       },
     ],
-    // M14: push notifications. `color` tints the Android small icon; `defaultChannel`
+    // M14: push notifications. `icon` is the Android small icon: only its alpha counts, so it
+    // is the dipper's silhouette and not the emblem. `color` tints it; `defaultChannel`
     // matches the channel created at runtime. `getExpoPushTokenAsync` still needs an
     // EAS projectId (`eas init`) and Android delivery needs FCM creds on the EAS
     // project — see supabase/functions/send-bird-alert/README.md.
-    ['expo-notifications', { color: '#137D41', defaultChannel: 'default' }],
+    [
+      'expo-notifications',
+      { icon: './assets/images/notification-icon.png', color: '#137D41', defaultChannel: 'default' },
+    ],
     // The AppCheckCore = 11.2.0 pin (added 2026-06 for a RecaptchaInterop pod-install
     // failure) was dropped in 1.1.4: GoogleSignIn 10 (google-signin 17) could not find
     // the AppCheckCore module with it, and edenmind builds the same stack unpinned.

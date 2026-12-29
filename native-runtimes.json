@@ -43,6 +43,10 @@
     "1.1.9": {
       "ios": "b777bbc1cf72d619d540d2c93d5afb7cdac82dca",
       "android": "25f40b91d17d313ba78d6238521508767a389cc4"
+    },
+    "1.1.10": {
+      "ios": "d517b9c8b625d892b19d7df9fb2e72a476e01877",
+      "android": "17c5f85329813162e945bc14b07145a5e70b5593"
     }
   }
 }

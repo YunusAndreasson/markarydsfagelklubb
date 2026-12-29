@@ -8,11 +8,7 @@
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android"],
     "ios": {
-      "icon": {
-        "light": "./assets/images/icon.png",
-        "dark": "./assets/images/icon-dark.png",
-        "tinted": "./assets/images/icon-tinted.png"
-      },
+      "icon": "./assets/images/Mafk.icon",
       "bundleIdentifier": "nu.markarydsfagelklubb.mafk",
       "supportsTablet": false,
       "usesAppleSignIn": true,
