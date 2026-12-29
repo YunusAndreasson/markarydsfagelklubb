@@ -73,6 +73,16 @@ type AuthContextValue = {
 
 const [AuthContext, useAuth] = createStrictContext<AuthContextValue>('useAuth');
 
+/**
+ * Drop ALL cached + persisted data so the previous user's feed/profile is never
+ * shown (or rehydrated from disk) to whoever signs in next on this device.
+ * `clear()` empties memory; `removeClient()` wipes the on-disk cache.
+ */
+function dropCachedData() {
+  queryClient.clear();
+  void persister.removeClient();
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [initialized, setInitialized] = useState(false);
@@ -90,11 +100,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setInitialized(true);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
       // The feed filter lives outside React, so it would pass to the next member.
       // Reset here to also cover a session that ends without `signOut`.
       if (!nextSession) setFeedFilter(EMPTY_FILTER);
+      // Only when the session is really over. An expired one that can't be renewed
+      // without signal arrives as INITIAL_SESSION with none, and comes back later.
+      if (event === 'SIGNED_OUT') dropCachedData();
       setSession(nextSession);
       if (initialSessionResolved) setInitialized(true);
     });
@@ -218,11 +231,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await stopPushRegistration();
     await unregisterCurrentDeviceToken().catch(() => {});
     await supabase.auth.signOut();
-    // Drop ALL cached + persisted data so the previous user's feed/profile is
-    // never shown (or rehydrated from disk) to whoever signs in next on this
-    // device. `clear()` empties memory; `removeClient()` wipes the on-disk cache.
-    queryClient.clear();
-    void persister.removeClient();
+    dropCachedData();
     // Best-effort: also clear the native Google session so the account picker
     // reappears next time instead of silently reusing the last account.
     try {
@@ -246,8 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // server token is already invalid) + all cached/persisted data; the auth
     // listener then routes back to sign-in.
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
-    queryClient.clear();
-    void persister.removeClient();
+    dropCachedData();
     try {
       await GoogleSignin.signOut();
     } catch {

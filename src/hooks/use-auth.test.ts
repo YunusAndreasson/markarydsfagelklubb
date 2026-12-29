@@ -9,6 +9,7 @@ const auth = vi.hoisted(() => ({
   emit: (_event: string, _session: object | null) => {},
 }))
 const filter = vi.hoisted(() => ({ current: null as unknown }))
+const cache = vi.hoisted(() => ({ clear: vi.fn(), removeClient: vi.fn() }))
 
 // The provider runs without a renderer: effects run at once, state goes nowhere.
 vi.mock('react', async (importOriginal) => ({
@@ -40,7 +41,10 @@ vi.mock('@react-native-google-signin/google-signin', () => ({
 vi.mock('expo-apple-authentication', () => ({}))
 vi.mock('expo-crypto', () => ({}))
 vi.mock('expo-linking', () => ({}))
-vi.mock('@/lib/query-client', () => ({}))
+vi.mock('@/lib/query-client', () => ({
+  queryClient: { clear: cache.clear },
+  persister: { removeClient: cache.removeClient },
+}))
 vi.mock('@/lib/push-registration', () => ({}))
 vi.mock('@/lib/query/push-tokens', () => ({}))
 
@@ -55,5 +59,19 @@ describe('AuthProvider', () => {
 
     auth.emit('SIGNED_OUT', null)
     expect(filter.current).toBe(EMPTY_FILTER)
+  })
+
+  it('drops the cached lists when the session ends by itself, not when it only cannot be renewed', () => {
+    AuthProvider({ children: null })
+    cache.clear.mockClear()
+    cache.removeClient.mockClear()
+
+    auth.emit('INITIAL_SESSION', null)
+    auth.emit('TOKEN_REFRESHED', { user: { id: 'a' } })
+    expect(cache.clear).not.toHaveBeenCalled()
+
+    auth.emit('SIGNED_OUT', null)
+    expect(cache.clear).toHaveBeenCalledOnce()
+    expect(cache.removeClient).toHaveBeenCalledOnce()
   })
 })
