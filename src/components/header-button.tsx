@@ -101,7 +101,7 @@ export function HeaderButton({
       style={[
         icon ? styles.iconBox : primary ? styles.primary : styles.text,
         primary ? { backgroundColor: theme.primary } : null,
-        disc ? { backgroundColor: theme.tint } : null,
+        disc ? { backgroundColor: theme.primary } : null,
         disabled ? styles.disabled : null,
       ]}
     >

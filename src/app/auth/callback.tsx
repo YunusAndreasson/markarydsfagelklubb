@@ -58,7 +58,7 @@ export default function AuthCallbackScreen() {
           />
         ) : (
           <View style={styles.loading}>
-            <ActivityIndicator color={theme.primary} />
+            <ActivityIndicator color={theme.tint} />
             <ThemedText type="small" themeColor="mutedForeground">
               {sv.login.verifying}
             </ThemedText>

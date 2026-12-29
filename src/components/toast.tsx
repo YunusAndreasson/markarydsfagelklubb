@@ -151,7 +151,7 @@ export function ToastHost() {
 
   const accent =
     toast.tone === 'success'
-      ? theme.primary
+      ? theme.tint
       : toast.tone === 'error'
         ? theme.destructive
         : theme.foreground;

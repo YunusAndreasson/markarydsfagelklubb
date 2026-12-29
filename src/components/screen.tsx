@@ -111,8 +111,8 @@ export function Screen({
         onRefresh={onRefresh}
         // tintColor drives the iOS spinner; colors + progressBackgroundColor are
         // the Android pair — without them Android shows the stock palette.
-        tintColor={theme.primary}
-        colors={[theme.primary]}
+        tintColor={theme.tint}
+        colors={[theme.tint]}
         progressBackgroundColor={theme.card}
       />
     ) : undefined);

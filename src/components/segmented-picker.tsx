@@ -7,6 +7,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { useThemeMode } from '@/hooks/use-theme-mode';
 import { hapticSelect } from '@/lib/haptics';
+import { canvasColor } from '@/lib/wide-color';
 
 export type SegmentedOption<T extends string | number> = {
   value: T;
@@ -36,7 +37,7 @@ export function SegmentedPicker<T extends string | number>({
   // Use Compose directly to keep both halves of the token pair together.
   if (Platform.OS === 'android') {
     return (
-      <Host matchContents={{ vertical: true }} colorScheme={colorScheme} seedColor={theme.tint} style={styles.target}>
+      <Host matchContents={{ vertical: true }} colorScheme={colorScheme} seedColor={canvasColor(theme.tint)} style={styles.target}>
         <SingleChoiceSegmentedButtonRow modifiers={[
           fillMaxWidth(), ...(ariaLabel ? [semantics({ contentDescription: ariaLabel })] : []),
         ]}>

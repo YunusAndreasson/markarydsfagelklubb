@@ -2,9 +2,10 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { type ComponentProps } from 'react';
 import { DynamicColorIOS, Platform } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Colors, ContrastColors } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { sv } from '@/lib/i18n/sv';
+import { canvasColor } from '@/lib/wide-color';
 
 // Native bottom tabs: UITabBarController on iOS (Liquid Glass on iOS 26),
 // Material bottom navigation on Android. Icons are platform-native — SF Symbols
@@ -45,7 +46,12 @@ export default function TabsLayout() {
           rippleColor: theme.backgroundSelected,
         }
       : {
-          tintColor: DynamicColorIOS({ light: Colors.light.tint, dark: Colors.dark.tint }),
+          tintColor: DynamicColorIOS({
+            light: canvasColor(Colors.light.tint),
+            dark: canvasColor(Colors.dark.tint),
+            highContrastLight: canvasColor(ContrastColors.light.tint),
+            highContrastDark: canvasColor(ContrastColors.dark.tint),
+          }),
         };
 
   // No haptic on tab press. Neither UITabBar nor Material's bottom navigation

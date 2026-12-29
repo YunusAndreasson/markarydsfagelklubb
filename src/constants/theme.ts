@@ -1,10 +1,12 @@
 /**
- * Semantic color tokens for the native app. The palette is the web app's
- * (`../mafk/src/styles/app.css`) — Markaryd green on clean neutrals — converted
- * from OKLCH to sRGB hex, arranged in the token shape from the edenmind reference
- * app so the themed primitives drop in unchanged. Color is reserved for action
- * and status; surface hierarchy comes from subtle fill shifts, faint borders, and
- * scoped elevation.
+ * Semantic color tokens for the native app: Markaryd green on neutrals with a trace of
+ * spruce, the club site's own (`../mafk-web/src/styles/global.css`; change a shared one in
+ * both). Color is reserved for action and status; surface hierarchy comes from subtle fill
+ * shifts, faint borders, and scoped elevation. `theme.test.ts` holds the contrasts.
+ *
+ * Android draws these numbers as sRGB. iOS draws them in Display P3
+ * (`plugins/with-display-p3.js`), where the green and the reds are richer and the neutrals
+ * the same.
  *
  * The legacy keys (`text`, `textSecondary`, `backgroundElement`,
  * `backgroundSelected`) are retained as aliases so the ported component APIs keep
@@ -16,21 +18,26 @@ import { Platform } from 'react-native';
 export const Colors = {
   light: {
     background: '#FFFFFF',
-    backgroundGrouped: '#F5F5F5',
-    foreground: '#0A0A0A',
+    backgroundGrouped: '#F3F6F5',
+    /** Bläck, the site's ink. */
+    foreground: '#17201D',
     card: '#FFFFFF',
-    cardForeground: '#0A0A0A',
+    cardForeground: '#17201D',
     /** Markaryd-grön — the brand primary (web `--primary` oklch(0.52 0.13 152)). */
     primary: '#137D41',
-    primaryForeground: '#FAFAFA',
-    secondary: '#F5F5F5',
-    secondaryForeground: '#171717',
-    muted: '#F5F5F5',
-    mutedForeground: '#737373',
-    accent: '#F5F5F5',
-    accentForeground: '#171717',
-    destructive: '#E7000B',
-    border: '#E5E5E5',
+    primaryForeground: '#FFFFFF',
+    /** Is, the site's pale surface. */
+    secondary: '#EEF3F1',
+    secondaryForeground: '#17201D',
+    muted: '#EEF3F1',
+    /** Blyerts: 6.6:1 on white, 5.9:1 on Is. */
+    mutedForeground: '#53605B',
+    accent: '#EEF3F1',
+    accentForeground: '#17201D',
+    destructive: '#D8000F',
+    /** Red as a FILL under a white label. */
+    destructiveFill: '#D8000F',
+    border: '#DDE5E1',
     /** Focus / active accent. The web uses the green primary as its focus ring. */
     tint: '#137D41',
     /** Switch thumb fill — high-contrast disc against tinted/untinted tracks. */
@@ -39,10 +46,10 @@ export const Colors = {
      *  a saturated accent fill in both themes. */
     badgeForeground: '#FFFFFF',
     // --- Legacy aliases (do not remove without updating consumers) ---
-    text: '#0A0A0A',
-    textSecondary: '#737373',
-    backgroundElement: '#F5F5F5',
-    backgroundSelected: '#F5F5F5',
+    text: '#17201D',
+    textSecondary: '#53605B',
+    backgroundElement: '#EEF3F1',
+    backgroundSelected: '#EEF3F1',
   },
   dark: {
     background: '#080B09',
@@ -50,18 +57,22 @@ export const Colors = {
     foreground: '#FAFAFA',
     card: '#151816',
     cardForeground: '#FAFAFA',
-    /** Markaryd-grön, lifted for dark surfaces (web dark `--primary`). */
-    primary: '#259F56',
-    primaryForeground: '#FAFAFA',
+    /** Markaryd-grön as a FILL: deep enough for a white label (4.7:1). As text, a dot or an icon
+     *  on a dark surface the green is `tint`. */
+    primary: '#0B8644',
+    primaryForeground: '#FFFFFF',
     secondary: '#232724',
     secondaryForeground: '#FAFAFA',
     muted: '#232724',
     mutedForeground: '#9AA49D',
     accent: '#232724',
     accentForeground: '#FAFAFA',
+    /** The red that is read: an error, a warning icon. Never under a label. */
     destructive: '#FF6467',
+    /** Red as a FILL, deep enough for a white label. */
+    destructiveFill: '#C8362A',
     border: 'rgba(255, 255, 255, 0.1)',
-    /** Focus / active accent — brighter green so it reads on dark surfaces. */
+    /** The green that is read: links, icons, the active tab, a fresh time. Never under a label. */
     tint: '#32B364',
     /** Switch thumb fill — off-white retains contrast against dark track. */
     switchThumb: '#FAFAFA',
@@ -77,6 +88,35 @@ export const Colors = {
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+/** What {@link Colors} and {@link ContrastColors} both are to a component: a color per token. */
+export type ThemeColors = Readonly<Record<ThemeColor, string>>;
+
+/**
+ * The palettes for a member who has asked the phone for more contrast (Öka kontrast on iOS, High
+ * contrast text on Android). Only what is quiet by design steps up: the second ink, the borders
+ * and the greens and reds that are read.
+ */
+export const ContrastColors: Record<'light' | 'dark', ThemeColors> = {
+  light: {
+    ...Colors.light,
+    mutedForeground: '#37423E',
+    textSecondary: '#37423E',
+    border: '#8A9691',
+    primary: '#0A5F2F',
+    tint: '#0A5F2F',
+    destructive: '#A00009',
+    destructiveFill: '#A00009',
+  },
+  dark: {
+    ...Colors.dark,
+    mutedForeground: '#C9D1CC',
+    textSecondary: '#C9D1CC',
+    border: 'rgba(255, 255, 255, 0.38)',
+    tint: '#5FD68A',
+    destructive: '#FF9A9A',
+  },
+};
 
 /**
  * Translucent surface tints used by modal scrims and frosted-glass surfaces.
@@ -117,20 +157,21 @@ export const PhotoBackdrop = '#000';
  * blue-grey (4) → faint neutral (5). Hues stay clear of the brand green (and the
  * cool 4 leans blue, not teal) so the badge never reads as a primary marker. Kept
  * off `Colors` (like {@link SurfaceOverlay}) so it doesn't widen `ThemeColor`;
- * resolved with the active scheme by `@/lib/rarity`.
+ * resolved with the active scheme by `@/lib/rarity`. The light half is the site's
+ * `--rarity-*`, so a bird reads the same in both places; every digit clears 4.5:1.
  */
 export const RarityScale = {
   light: {
     0: { background: '#C42A20', foreground: '#FFFFFF' },
-    1: { background: '#C4610E', foreground: '#FFFFFF' },
-    2: { background: '#F2E1AE', foreground: '#8A6606' },
-    3: { background: '#E7DEBE', foreground: '#756535' },
-    4: { background: '#E2E7ED', foreground: '#5F6771' },
-    5: { background: '#F2F2F2', foreground: '#6F6F6F' },
+    1: { background: '#B0540A', foreground: '#FFFFFF' },
+    2: { background: '#F2E1AE', foreground: '#765604' },
+    3: { background: '#E9E2C8', foreground: '#6B5C2E' },
+    4: { background: '#E1E8ED', foreground: '#4F5B66' },
+    5: { background: '#EEF3F1', foreground: '#53605B' },
   },
   dark: {
-    0: { background: '#D23B2E', foreground: '#FFF3F1' },
-    1: { background: '#C4650F', foreground: '#FFF6EE' },
+    0: { background: '#C8362A', foreground: '#FFF3F1' },
+    1: { background: '#B35304', foreground: '#FFF6EE' },
     2: { background: 'rgba(240,180,60,0.22)', foreground: '#EBC063' },
     3: { background: 'rgba(202,185,140,0.20)', foreground: '#D2C08C' },
     4: { background: 'rgba(150,172,196,0.15)', foreground: '#A6B2C0' },

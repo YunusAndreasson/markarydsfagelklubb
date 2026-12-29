@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
 import { useThemeMode } from '@/hooks/use-theme-mode';
+import { canvasColor } from '@/lib/wide-color';
 
 export function NativeSwitch({ label, value, onValueChange, disabled }: {
   label: string;
@@ -15,7 +16,7 @@ export function NativeSwitch({ label, value, onValueChange, disabled }: {
   const theme = useTheme();
   const { colorScheme } = useThemeMode();
   return (
-    <Host matchContents colorScheme={colorScheme} seedColor={theme.tint}>
+    <Host matchContents colorScheme={colorScheme} seedColor={canvasColor(theme.tint)}>
       <Switch value={value} onValueChange={onValueChange} disabled={disabled}
         modifiers={Platform.OS === 'android'
           ? [semantics({ contentDescription: label })]

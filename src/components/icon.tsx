@@ -10,6 +10,8 @@
 import { SymbolView, type AndroidSymbol, type AnimationSpec, type SFSymbol, type SymbolWeight } from 'expo-symbols';
 import { Platform } from 'react-native';
 
+import { canvasColor } from '@/lib/wide-color';
+
 export type IconName = {
   sf: SFSymbol;
   material: AndroidSymbol;
@@ -138,7 +140,7 @@ export function Icon({
     <SymbolView
       name={{ ios: name.sf, android: name.material }}
       size={size}
-      tintColor={color}
+      tintColor={canvasColor(color)}
       type="monochrome"
       weight={Platform.OS === 'ios' ? weight : undefined}
       animationSpec={Platform.OS === 'ios' ? animationSpec : undefined}

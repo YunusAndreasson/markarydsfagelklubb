@@ -56,7 +56,7 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
         type === 'linkPrimary' && styles.linkPrimary,
         // Brand-colored link — applied here (not in the static StyleSheet) so it
         // resolves from the active theme and adapts to light/dark.
-        type === 'linkPrimary' && { color: theme.primary },
+        type === 'linkPrimary' && { color: theme.tint },
         type === 'code' && styles.code,
         type === 'display' && styles.display,
         type === 'eyebrow' && styles.eyebrow,

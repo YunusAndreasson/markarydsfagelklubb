@@ -22,6 +22,7 @@ import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { Elevation } from '@/constants/theme';
 import { elevationStyle } from '@/constants/surface';
 import { useTheme } from '@/hooks/use-theme';
+import { useThemeMode } from '@/hooks/use-theme-mode';
 import { overlappingMarkerIds } from '@/lib/map-overlap';
 
 export type MapMarker = {
@@ -132,6 +133,7 @@ export function Map({
   style,
 }: MapProps) {
   const theme = useTheme();
+  const { colorScheme } = useThemeMode();
   const ref = useRef<MapView>(null);
   const pressToken = useRef(0);
   useEffect(() => () => { pressToken.current++; }, []);
@@ -191,6 +193,10 @@ export function Map({
   return (
     <MapView
       ref={ref}
+      // The app's own light or dark, which Profil can set apart from the phone's.
+      // Google's map takes it only as it is made, so Android makes a new one.
+      key={Platform.OS === 'android' ? colorScheme : undefined}
+      userInterfaceStyle={colorScheme}
       // Google tiles on Android (keyed via the config plugin); Apple Maps on iOS
       // (default provider) — iOS has no Google Maps SDK/key, so PROVIDER_GOOGLE
       // would render blank.
@@ -211,7 +217,7 @@ export function Map({
       {markers.map((m) =>
         // A `tint`ed marker draws its OWN dot instead of using `pinColor`.
         // Android reduces `pinColor` to one of Google's fixed marker HUES, so a
-        // neutral grey (`mutedForeground` #737373, saturation 0) collapsed to
+        // neutral grey (`mutedForeground`, saturation near 0) collapsed to
         // hue 0 = HUE_RED: every quiet lokal rendered as a loud red pin, exactly
         // inverting the legend it was supposed to match. A child view renders the
         // real colour identically on both platforms — and matches `ActivityDot`,

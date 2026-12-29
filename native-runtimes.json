@@ -31,6 +31,14 @@
         "ios": "d1ecec1901ef9373076e82ef10b7754c4a3a8dda",
         "android": "1e151697bdf22201e981646f54962cd995ff9196"
       }
+    },
+    "1.1.7": {
+      "ios": "20b0ab4437e96393021f3924dbd7475172f4bd56",
+      "android": "bcea69eec017e56e51aaa038ad2e851e711ca0dc"
+    },
+    "1.1.8": {
+      "ios": "47f1e9bf92597950a06e13ecf894b0494433a9ab",
+      "android": "88e5f63535ec72b9f982b643417b56881bef4b4b"
     }
   }
 }

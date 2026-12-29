@@ -139,7 +139,7 @@ export default function SpeciesPickerSheet() {
         ? renderSpecialRow(
             unlisted,
             sv.observation.speciesUnlistedHint,
-            { label: '0', background: theme.destructive, foreground: theme.badgeForeground },
+            { label: '0', background: theme.destructiveFill, foreground: theme.badgeForeground },
             sv.observation.speciesUnlistedLabel,
           )
         : null}

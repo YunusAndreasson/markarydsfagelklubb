@@ -73,7 +73,7 @@ export function Avatar({ name, size = 'md', uri, cacheKey }: AvatarProps) {
           width: diameter,
           height: diameter,
           borderRadius: diameter / 2,
-          backgroundColor: theme.tint,
+          backgroundColor: theme.primary,
         },
       ]}
     >

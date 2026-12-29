@@ -10,6 +10,7 @@ import { IconSize, Spacing, SurfaceOverlay } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useThemeMode } from '@/hooks/use-theme-mode';
 import { sv } from '@/lib/i18n/sv';
+import { canvasColor } from '@/lib/wide-color';
 
 const isIOS = Platform.OS === 'ios';
 
@@ -56,9 +57,9 @@ export function PickerSheet({ visible, title, onClose, children }: PickerSheetPr
   if (!isIOS && !visible && !closing) return null;
   return (
     <Host style={isIOS ? styles.anchor : StyleSheet.absoluteFill} pointerEvents="none"
-      colorScheme={colorScheme} seedColor={theme.tint}>
+      colorScheme={colorScheme} seedColor={canvasColor(theme.tint)}>
       <BottomSheet isPresented={visible} onDismiss={onClose}
-        containerColor={theme.card} contentColor={theme.foreground}
+        containerColor={canvasColor(theme.card)} contentColor={canvasColor(theme.foreground)}
         scrimColor={SurfaceOverlay[colorScheme].scrim} contentPadding={0}>
         <RNHostView matchContents={{ vertical: true }} style={{ width: '100%' }}>
           <View style={[styles.content, { maxHeight: height * 0.85 }]}>

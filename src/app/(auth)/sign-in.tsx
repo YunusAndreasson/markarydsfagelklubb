@@ -251,7 +251,7 @@ export default function SignInScreen() {
                   disabled={busy}
                   style={styles.linkRow}
                 >
-                  <ThemedText type="smallBold" themeColor="primary">
+                  <ThemedText type="smallBold" themeColor="tint">
                     {sv.login.withEmail}
                   </ThemedText>
                 </PressableScale>

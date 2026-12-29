@@ -44,7 +44,7 @@ import { isOfflinePending } from '@/lib/query/status';
 // start). It never waits on a network round-trip: on a cold install the feed
 // genuinely has to be fetched, and holding a launch screen on someone's signal is
 // how an app comes to feel broken. That case is what the skeletons are for.
-void SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 // Cross-fade the splash into the app instead of cutting. `setOptions` is the
 // SDK 52+ runtime API — the static config in `app.json` covers the image and
 // background only.
@@ -145,7 +145,7 @@ function ThemedNavigation() {
   // renders a spinner, and the splash hides the brief signed-out → signed-in
   // correction.
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
+    if (ready) SplashScreen.hide();
   }, [ready]);
 
   // Hold until session + profile are known. On cold start the splash covers
@@ -155,7 +155,7 @@ function ThemedNavigation() {
   if (!ready) {
     return (
       <ThemedView style={styles.errorScreen}>
-        <ActivityIndicator color={theme.primary} />
+        <ActivityIndicator color={theme.tint} />
       </ThemedView>
     );
   }
@@ -347,7 +347,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   // A throw *before* the gate opens leaves the splash up (only the `ready` effect
   // hides it, and that subtree is gone) — which would hide this screen behind it.
   useEffect(() => {
-    SplashScreen.hideAsync().catch(() => {});
+    SplashScreen.hide();
   }, []);
 
   return (

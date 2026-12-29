@@ -8,7 +8,11 @@
     "userInterfaceStyle": "automatic",
     "platforms": ["ios", "android"],
     "ios": {
-      "icon": "./assets/images/icon.png",
+      "icon": {
+        "light": "./assets/images/icon.png",
+        "dark": "./assets/images/icon-dark.png",
+        "tinted": "./assets/images/icon-tinted.png"
+      },
       "bundleIdentifier": "nu.markarydsfagelklubb.mafk",
       "supportsTablet": false,
       "usesAppleSignIn": true,
@@ -21,6 +25,7 @@
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
+        "monochromeImage": "./assets/images/monochrome-icon.png",
         "backgroundColor": "#000000"
       },
       "predictiveBackGestureEnabled": false,
@@ -30,15 +35,19 @@
       ]
     },
     "plugins": [
+      "./plugins/with-display-p3.js",
       "expo-router",
       "expo-font",
       "expo-status-bar",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#F3F6F5",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 150,
+          "android": {
+            "imageWidth": 208
+          },
           "dark": {
             "backgroundColor": "#080B09",
             "image": "./assets/images/splash-icon.png"

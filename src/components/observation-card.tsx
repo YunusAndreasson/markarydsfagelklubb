@@ -70,7 +70,7 @@ export type ObservationCardProps = {
   hideObserver?: boolean;
 };
 
-/** A small primary dot that breathes — flags a fynd reported within the hour. */
+/** A small green dot that breathes — flags a fynd reported within the hour. */
 function PulsingDot() {
   const theme = useTheme();
   const { reduced } = useMotion();
@@ -88,7 +88,7 @@ function PulsingDot() {
 
   const animatedStyle = useAnimatedStyle(() => ({ opacity: reduced ? 1 : pulse.value }));
 
-  return <Animated.View style={[styles.dot, { backgroundColor: theme.primary }, animatedStyle]} />;
+  return <Animated.View style={[styles.dot, { backgroundColor: theme.tint }, animatedStyle]} />;
 }
 
 export function ObservationCard({
@@ -208,7 +208,7 @@ export function ObservationCard({
               </ThemedText>
             ) : <View style={sharedStyles.flex} />}
             {veryRecent ? <PulsingDot /> : null}
-            <ThemedText type="small" themeColor={veryRecent ? 'primary' : 'mutedForeground'}>
+            <ThemedText type="small" themeColor={veryRecent ? 'tint' : 'mutedForeground'}>
               {sv.feed.timeAgo(observation.observedAt, clock)}
             </ThemedText>
           </View>

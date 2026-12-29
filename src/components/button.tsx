@@ -51,7 +51,7 @@ export function Button({
   // satellite tiles — unreadable, and invisible altogether over pale water. A
   // real surface carries its own contrast wherever it lands, which is what a
   // button that can sit on arbitrary content needs. On the app background the
-  // token is a near-invisible step (#F5F5F5 / #232724), so it reads the same as
+  // token is a near-invisible step (#EEF3F1 / #232724), so it reads the same as
   // before everywhere it already worked.
   const background =
     variant === 'outline'
@@ -59,9 +59,9 @@ export function Button({
       : variant === 'primary'
         ? theme.primary
         : variant === 'destructive'
-          ? theme.destructive
+          ? theme.destructiveFill
           : variant === 'tint'
-            ? theme.tint
+            ? theme.primary
             : theme.secondary;
   const labelColor =
     variant === 'outline'
