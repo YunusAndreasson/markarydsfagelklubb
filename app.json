@@ -73,7 +73,8 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/331a5ed6-4701-4c7d-8392-8d5bd8e38d95"
+      "url": "https://u.expo.dev/331a5ed6-4701-4c7d-8392-8d5bd8e38d95",
+      "excludeFromBackup": true
     }
   }
 }

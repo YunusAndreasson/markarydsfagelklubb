@@ -46,6 +46,7 @@ export function Avatar({ name, size = 'md', uri, cacheKey }: AvatarProps) {
     return (
       <Image
         accessibilityLabel={name ?? undefined}
+        accessibilityIgnoresInvertColors
         source={{ uri, cacheKey: cacheKey ?? undefined }}
         style={{
           width: diameter,

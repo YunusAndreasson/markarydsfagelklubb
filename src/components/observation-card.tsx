@@ -233,6 +233,7 @@ export function ObservationCard({
               // klampningen faktiskt beskär (panorama / mycket hög stående).
               style={[StyleSheet.absoluteFill, { opacity: imageReady ? 1 : 0 }]}
               onLoad={onImageLoad}
+              accessibilityIgnoresInvertColors
               contentFit="cover"
               cachePolicy="memory-disk"
               transition={ImageFade}

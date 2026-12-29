@@ -269,6 +269,7 @@ export function ImageUpload({
       {previewSource ? (
         <Image
           source={{ uri: previewSource }}
+          accessibilityIgnoresInvertColors
           style={styles.image}
           contentFit="cover"
           cachePolicy="memory-disk"

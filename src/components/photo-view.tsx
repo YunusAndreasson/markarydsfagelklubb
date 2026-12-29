@@ -242,6 +242,7 @@ function ZoomableImage({
           accessible
           accessibilityRole="image"
           accessibilityLabel={label}
+          accessibilityIgnoresInvertColors
           style={[StyleSheet.absoluteFill, animatedStyle]}
           contentFit="contain"
           cachePolicy="memory-disk"
@@ -285,6 +286,7 @@ export function PhotoView({ uri, cacheKey, label }: PhotoViewProps) {
             // en fast 4:3 som mittbeskär allt annat. Se `useImageAspect`.
             style={[StyleSheet.absoluteFill, { opacity: imageReady ? 1 : 0 }]}
             onLoad={onImageLoad}
+            accessibilityIgnoresInvertColors
             contentFit="cover"
             cachePolicy="memory-disk"
             transition={ImageFade}

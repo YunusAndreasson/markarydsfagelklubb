@@ -46,6 +46,8 @@ export default function TabsLayout() {
           rippleColor: theme.backgroundSelected,
         }
       : {
+          // iOS 26: the bar shrinks out of the way while the feed scrolls down.
+          minimizeBehavior: 'onScrollDown',
           tintColor: DynamicColorIOS({
             light: canvasColor(Colors.light.tint),
             dark: canvasColor(Colors.dark.tint),
