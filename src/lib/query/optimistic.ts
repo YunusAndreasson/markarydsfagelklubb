@@ -23,7 +23,9 @@
  */
 import { type QueryKey } from '@tanstack/react-query';
 
+import type { LocationValue } from '@/components/location-picker';
 import { queryClient } from '@/lib/query-client';
+import type { FeedObservation } from '@/lib/query/observations';
 
 /** A key's cached value from just before an optimistic write. */
 export type QuerySnapshot = { queryKey: QueryKey; previous: unknown };
@@ -48,4 +50,24 @@ export function rollback(snapshots: QuerySnapshot[] | undefined): void {
     if (previous === undefined) queryClient.removeQueries({ queryKey, exact: true });
     else queryClient.setQueryData(queryKey, previous);
   }
+}
+
+/**
+ * The place fields of an optimistic row, as the server will answer them. A lokal's
+ * own position is one of them: the detail map has nothing else to draw it from.
+ */
+export function optimisticPlace(location: LocationValue): Pick<
+  FeedObservation,
+  'latitude' | 'longitude' | 'locationId' | 'locationName' | 'locationLatitude' | 'locationLongitude'
+> {
+  const point = location.kind === 'coords' ? location : null;
+  const lokal = location.kind === 'saved' ? location : null;
+  return {
+    latitude: point?.latitude ?? null,
+    longitude: point?.longitude ?? null,
+    locationId: lokal?.id ?? null,
+    locationName: lokal?.name ?? null,
+    locationLatitude: lokal?.latitude ?? null,
+    locationLongitude: lokal?.longitude ?? null,
+  };
 }

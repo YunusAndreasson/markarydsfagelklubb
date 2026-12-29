@@ -7,6 +7,7 @@ import type { ObservationFormValue } from '@/components/observation-form';
 import { sv } from '@/lib/i18n/sv';
 import { queryClient } from '@/lib/query-client';
 import { queryKeys } from '@/lib/query/keys';
+import type { FeedObservation } from '@/lib/query/observations';
 
 // The whole path from "Larma" to the club, with everything that could reach a
 // backend replaced. The composer runs without a renderer: its form's `onSubmit`
@@ -68,7 +69,7 @@ const report: ObservationFormValue = {
 type Node = { children?: ReactNode; onSubmit?: (value: ObservationFormValue) => void };
 
 /** Opens a composer and returns its "Larma". */
-function openComposer(): () => void {
+function openComposer(value = report): () => void {
   let submit: Node['onSubmit'];
   const visit = (node: ReactNode) => Children.forEach(node, (child) => {
     if (!isValidElement(child)) return;
@@ -77,7 +78,7 @@ function openComposer(): () => void {
     visit(props.children);
   });
   visit(NewObservationScreen());
-  return () => submit!(report);
+  return () => submit!(value);
 }
 const feedIds = () => queryClient.getQueryData<{ id: string }[]>(queryKeys.feed)?.map((row) => row.id);
 
@@ -104,6 +105,17 @@ it('sends one report and one alert for two fast taps', async () => {
   expect(mocks.alert).toHaveBeenCalledExactlyOnceWith('report-id', 'Storgatan, Markaryd');
   expect(mocks.back).toHaveBeenCalledOnce();
   expect(feedIds()).toEqual(['report-id', 'older']);
+});
+
+it('puts a new report at a saved lokal on the map before the refetch', async () => {
+  mocks.create.mockReturnValue(new Promise(() => {}));
+  const location = { kind: 'saved' as const, id: 7, name: 'Sjöfågeltornet', latitude: 56.49, longitude: 13.55 };
+  openComposer({ ...report, alertRequested: false, location })();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(queryClient.getQueryData<FeedObservation[]>(queryKeys.feed)?.[0]).toMatchObject({
+    latitude: null, longitude: null,
+    locationId: 7, locationName: 'Sjöfågeltornet', locationLatitude: 56.49, locationLongitude: 13.55,
+  });
 });
 
 it('says at once that it failed without a connection, stays open, and sends nothing by itself later', async () => {

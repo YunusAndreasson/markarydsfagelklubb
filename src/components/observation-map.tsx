@@ -36,7 +36,16 @@ export function ObservationMap({ latitude, longitude, label }: ObservationMapPro
   return (
     <View>
       <View style={[styles.preview, { height: PREVIEW_HEIGHT, borderColor: theme.border }]}>
-        <Map markers={markers} center={{ latitude, longitude }} zoom={14} height={PREVIEW_HEIGHT} interactive={false} />
+        <Map
+          // A map reads its area only as it is made, and this one stays mounted
+          // while the report is edited on top of it.
+          key={`${latitude},${longitude}`}
+          markers={markers}
+          center={{ latitude, longitude }}
+          zoom={14}
+          height={PREVIEW_HEIGHT}
+          interactive={false}
+        />
         {/* The map view captures touches, so a transparent overlay owns the
             expand tap (the preview is non-interactive anyway). */}
         <Pressable

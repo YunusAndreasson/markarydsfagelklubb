@@ -26,7 +26,7 @@ import { OPTIMISTIC_ID_PREFIX } from '@/lib/query-policy';
 import { queryKeys } from '@/lib/query/keys';
 import { invalidateLocationSummaries } from '@/lib/query/locations';
 import { createObservation, type FeedObservation } from '@/lib/query/observations';
-import { beginOptimistic, rollback } from '@/lib/query/optimistic';
+import { beginOptimistic, optimisticPlace, rollback } from '@/lib/query/optimistic';
 import { type MyProfile } from '@/lib/query/profile';
 import { requestBirdAlert } from '@/lib/query/push-tokens';
 import { type Species } from '@/lib/query/species';
@@ -197,23 +197,17 @@ function buildOptimisticRow(value: ObservationFormValue, userId: string): FeedOb
   // the observer profile in — a flash that also persisted across a cold start
   // via the query persister.
   const me = queryClient.getQueryData<MyProfile>(queryKeys.profile(userId));
-  const coords = value.location.kind === 'coords' ? value.location : null;
   return {
     id: `${OPTIMISTIC_ID_PREFIX}${Date.now()}`,
     userId,
     observedAt: value.observedAt,
     count: value.count,
     comment: value.comment.trim() || null,
-    latitude: coords?.latitude ?? null,
-    longitude: coords?.longitude ?? null,
+    ...optimisticPlace(value.location),
     speciesId: value.speciesId,
     speciesSwedishName: species?.swedishName ?? '…',
     speciesScientificName: species?.scientificName ?? '',
     speciesRarity: species?.rarity ?? null,
-    locationId: value.location.kind === 'saved' ? value.location.id : null,
-    locationName: value.location.kind === 'saved' ? value.location.name : null,
-    locationLatitude: null,
-    locationLongitude: null,
     observerDisplayName: me?.displayName ?? null,
     observerPhone: me?.phone ?? null,
     imagePath: value.imagePath,

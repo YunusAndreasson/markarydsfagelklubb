@@ -31,7 +31,7 @@ import {
   updateObservation,
   type FeedObservation,
 } from '@/lib/query/observations';
-import { beginOptimistic, rollback } from '@/lib/query/optimistic';
+import { beginOptimistic, optimisticPlace, rollback } from '@/lib/query/optimistic';
 import { type Species } from '@/lib/query/species';
 import { deleteUpload } from '@/lib/query/storage';
 
@@ -267,10 +267,7 @@ function patchRow(row: FeedObservation, value: ObservationFormValue): FeedObserv
     comment: value.comment.trim() || null,
     activity: value.activity,
     imagePath: value.imagePath,
-    latitude: value.location.kind === 'coords' ? value.location.latitude : null,
-    longitude: value.location.kind === 'coords' ? value.location.longitude : null,
-    locationId: value.location.kind === 'saved' ? value.location.id : null,
-    locationName: value.location.kind === 'saved' ? value.location.name : null,
+    ...optimisticPlace(value.location),
   };
 }
 

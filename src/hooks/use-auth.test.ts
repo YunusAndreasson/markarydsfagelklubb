@@ -1,3 +1,4 @@
+import { AuthApiError, AuthPKCECodeVerifierMissingError, AuthRetryableFetchError } from '@supabase/supabase-js'
 import type { ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -5,6 +6,7 @@ import { AuthProvider } from './use-auth'
 
 import { EMPTY_FILTER } from '@/lib/feed-filter'
 import { setFeedFilter } from '@/lib/feed-filter-store'
+import { sv } from '@/lib/i18n/sv'
 
 const auth = vi.hoisted(() => ({
   emit: (_event: string, _session: object | null) => {},
@@ -12,6 +14,7 @@ const auth = vi.hoisted(() => ({
   stored: null as object | null,
   signOut: vi.fn(async () => ({ error: null })),
   getUser: vi.fn(),
+  exchange: vi.fn(),
   invoke: vi.fn(),
 }))
 const setState = vi.hoisted(() => vi.fn())
@@ -33,6 +36,7 @@ vi.mock('@/lib/supabase', () => ({
     auth: {
       signOut: auth.signOut,
       getUser: auth.getUser,
+      exchangeCodeForSession: auth.exchange,
       getSession: () => auth.getSession(),
       onAuthStateChange: (listener: typeof auth.emit) => {
         auth.emit = listener
@@ -87,7 +91,11 @@ describe('AuthProvider', () => {
   })
 
   const member = { user: { id: 'a' } }
-  type Value = { signOut: () => Promise<void>; deleteAccount: () => Promise<{ error?: string }> }
+  type Value = {
+    signOut: () => Promise<void>
+    deleteAccount: () => Promise<{ error?: string }>
+    exchangeMagicLinkCode: (code: string) => Promise<{ error?: string }>
+  }
   const mount = () => (AuthProvider({ children: null }) as ReactElement<{ value: Value }>).props.value
 
   afterEach(() => {
@@ -131,5 +139,23 @@ describe('AuthProvider', () => {
     expect((await mount().deleteAccount()).error).toBeTruthy()
     auth.getUser.mockResolvedValueOnce({ error: { code: 'user_not_found' } })
     expect(await mount().deleteAccount()).toEqual({})
+  })
+
+  it.each([
+    new AuthApiError('invalid flow state, flow state has expired', 422, 'flow_state_expired'),
+    new AuthApiError('invalid flow state, no valid flow state found', 404, 'flow_state_not_found'),
+    new AuthApiError('code challenge does not match', 400, 'bad_code_verifier'),
+    // Asked for on another device, or replaced by a newer link.
+    new AuthPKCECodeVerifierMissingError(),
+  ])('says that a sign-in link can not be used any more ($code)', async (error) => {
+    auth.exchange.mockResolvedValueOnce({ error })
+    expect((await mount().exchangeMagicLinkCode('code')).error).toBe(sv.login.errors.verifyFailed)
+  })
+
+  it('does not blame the link when the answer never came', async () => {
+    auth.exchange.mockResolvedValueOnce({ error: new AuthRetryableFetchError('Network request failed', 0) })
+    expect((await mount().exchangeMagicLinkCode('code')).error).toBe(sv.login.errors.callbackFailed)
+    auth.exchange.mockResolvedValueOnce({ error: null })
+    expect((await mount().exchangeMagicLinkCode('code')).error).toBeUndefined()
   })
 })

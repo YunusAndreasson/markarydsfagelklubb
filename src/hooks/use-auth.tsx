@@ -28,7 +28,7 @@ import * as Linking from 'expo-linking';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { sv } from '@/lib/i18n/sv';
-import { magicLinkFailure } from '@/lib/auth/magic-link-error';
+import { magicLinkFailure, signInLinkError } from '@/lib/auth/magic-link-error';
 import {
   composeDisplayName,
   setPendingDisplayName,
@@ -233,7 +233,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const exchangeMagicLinkCode = useCallback(async (code: string): Promise<AuthActionResult> => {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     // On success the auth listener flips the session and the gate routes us in.
-    return { error: error ? sv.login.errors.callbackFailed : undefined };
+    return error ? { error: signInLinkError(error.code) } : {};
   }, []);
 
   const signOut = useCallback(async () => {

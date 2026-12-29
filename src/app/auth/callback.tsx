@@ -11,6 +11,7 @@ import { Spacing } from '@/constants/theme';
 import { sharedStyles } from '@/constants/shared-styles';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
+import { signInLinkError } from '@/lib/auth/magic-link-error';
 import { sv } from '@/lib/i18n/sv';
 
 /**
@@ -24,25 +25,29 @@ export default function AuthCallbackScreen() {
   const params = useLocalSearchParams<{
     code?: string;
     error?: string;
+    error_code?: string;
   }>();
-  const [exchangeError, setExchangeError] = useState<string | null>(null);
-  const handledRef = useRef(false);
+  const [failed, setFailed] = useState<{ code: string; error: string } | null>(null);
+  const handledRef = useRef<string | null>(null);
 
   const code = typeof params.code === 'string' ? params.code : undefined;
-  // A provider error comes straight off the URL — derive it at render rather than
-  // routing it through an effect's setState.
-  const urlError = typeof params.error === 'string' && params.error.length > 0;
 
   useEffect(() => {
-    if (handledRef.current || !code) return; // wait for the deep-link code to arrive
-    handledRef.current = true;
+    // Once per link. A second link opens in this same screen, with a new code.
+    if (!code || handledRef.current === code) return;
+    handledRef.current = code;
     void (async () => {
       const res = await exchangeMagicLinkCode(code);
-      if (res.error) setExchangeError(res.error);
+      if (res.error) setFailed({ code, error: res.error });
     })();
   }, [code, exchangeMagicLinkCode]);
 
-  const error = urlError ? sv.login.errors.callbackFailed : exchangeError;
+  let error: string | null = null;
+  // Supabase leaves `error` out for some failures; `error_code` is always there.
+  if (params.error || params.error_code) error = signInLinkError(params.error_code);
+  // The link's parameters are here from the first render, so no code will follow.
+  else if (!code) error = sv.login.errors.callbackMissingCode;
+  else if (failed?.code === code) error = failed.error;
 
   return (
     <ThemedView style={sharedStyles.flex}>
