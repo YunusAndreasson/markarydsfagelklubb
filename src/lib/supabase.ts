@@ -1,5 +1,5 @@
 import 'expo-sqlite/localStorage/install';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type Session } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
 import type { Database } from '@/lib/database.types';
@@ -23,16 +23,77 @@ if (!supabaseUrl || !supabasePublishableKey) {
 // Reach it through globalThis with a typed shim so this compiles without
 // pulling the DOM lib into the React Native type environment.
 type WebStorageLike = {
-  getItem: (key: string) => string | null | Promise<string | null>;
-  setItem: (key: string, value: string) => void | Promise<void>;
-  removeItem: (key: string) => void | Promise<void>;
+  getItem: (key: string) => string | null;
+  setItem: (key: string, value: string) => void;
+  removeItem: (key: string) => void;
 };
 const storage = (globalThis as unknown as { localStorage: WebStorageLike }).localStorage;
+
+// The key supabase-js derives by default, named so the stored session can be read
+// back below. Changing it would sign every member out.
+const STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+
+/**
+ * The session on disk, expired or not. When a refresh fails only because the network
+ * is away, supabase-js keeps the session stored but reports none; that is still a
+ * signed-in member. A refresh the server *rejects* removes it, so this never
+ * outlives a sign-out.
+ */
+export function readStoredSession(): Session | null {
+  try {
+    const stored = JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null') as Session | null;
+    return stored?.refresh_token && stored.user ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+/** React Native's fetch has no time limit of its own: a dead network would lock the
+ *  composer, whose exits are closed while it saves, for ever. */
+const REQUEST_TIMEOUT_MS = 15_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
+
+const guardedFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  // While the stored token can't be renewed, supabase-js sends data requests with the
+  // public key (or, to functions, no key). Row-level security answers with empty rows,
+  // not an error, which would read as an empty club and overwrite the saved feed.
+  // Fail them as the offline requests they are.
+  const authorization = new Headers(init?.headers).get('Authorization');
+  if (
+    /\/(rest|storage|functions)\/v1\//.test(url) &&
+    (!authorization || authorization === `Bearer ${supabasePublishableKey}`) &&
+    readStoredSession() !== null
+  ) {
+    throw new TypeError('Network request failed');
+  }
+
+  const controller = new AbortController();
+  const caller = init?.signal;
+  const onCallerAbort = () => controller.abort(caller?.reason);
+  if (caller?.aborted) onCallerAbort();
+  else caller?.addEventListener('abort', onCallerAbort);
+
+  // Named AbortError because postgrest-js repeats a failed read three times unless it
+  // was aborted. The timer is left running after the headers arrive, so it also
+  // covers a body that never comes; once the body is read it does nothing.
+  const timedOut = Object.assign(new Error('Network request timed out'), { name: 'AbortError' });
+  const isUpload = url.includes('/storage/v1/') && init?.method === 'PUT';
+  setTimeout(() => controller.abort(timedOut), isUpload ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
+
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (error) {
+    throw controller.signal.reason === timedOut ? timedOut : error;
+  }
+};
 
 // Shared backend with the mafk web app. The publishable key (sb_publishable_*)
 // is safe to ship in the client — Row Level Security is the real boundary (M4).
 export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
+  global: { fetch: guardedFetch },
   auth: {
+    storageKey: STORAGE_KEY,
     storage,
     autoRefreshToken: true,
     persistSession: true,

@@ -18,6 +18,8 @@ import {
 
 const FEED_WINDOW_DAYS = 14;
 const FEED_LIMIT = 500;
+/** Postgres: a row with this key already exists. */
+const UNIQUE_VIOLATION = '23505';
 
 /**
  * The joined feed row — the mobile equivalent of the web `FeedObservation`
@@ -259,14 +261,19 @@ export function observationQueryOptions(id: string) {
 /**
  * Create an observation (direct insert). The `alertRequested` push fan-out
  * moves to a DB trigger / RPC / edge function in M4 — the client only inserts.
- * Returns the new id.
+ *
+ * `id` is made by the composer and stays the same over its attempts, so a report
+ * whose answer got lost can be sent again without becoming a second one. The id
+ * already being there means the earlier attempt was saved; the form may have been
+ * changed since, so the row is brought up to date. Returns the id.
  */
-export async function createObservation(input: CreateObservationInput): Promise<string> {
+export async function createObservation(id: string, input: CreateObservationInput): Promise<string> {
   const parsed = createObservationInput.parse(input);
   const userId = await requireUserId();
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('observations')
     .insert({
+      id,
       user_id: userId,
       species_id: parsed.speciesId,
       count: parsed.count,
@@ -278,11 +285,10 @@ export async function createObservation(input: CreateObservationInput): Promise<
       image_path: parsed.imagePath ?? null,
       activity: parsed.activity,
       alert_requested: parsed.alertRequested,
-    })
-    .select('id')
-    .single();
-  if (error) throw error;
-  return data.id;
+    });
+  if (error?.code === UNIQUE_VIOLATION) await updateObservation({ ...input, id });
+  else if (error) throw error;
+  return id;
 }
 
 /**

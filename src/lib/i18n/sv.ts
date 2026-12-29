@@ -337,6 +337,11 @@ export const sv = {
     // Visas vid rapportknappen så att utskicket inte sker tyst.
     alertCaption: 'Medlemmar med fågelnotiser på får ett pling om det här fyndet.',
     reported: 'Rapporterad.',
+    // Rapporten sparades men utskicket till klubben misslyckades.
+    alertFailedTitle: 'Larmet gick inte ut',
+    alertFailedMessage: 'Din rapport är sparad, men vi kunde inte skicka larmet till klubben.',
+    alertRetrying: 'Skickar larmet igen…',
+    alertSent: 'Larmet är skickat.',
     detailTitle: 'Observation',
     editButton: 'Redigera',
     backToFeed: 'Till observationerna',

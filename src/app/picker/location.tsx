@@ -216,7 +216,7 @@ export default function LocationPickerSheet() {
               <SkeletonSelectRow key={n} index={n} />
             ))}
           </View>
-        ) : locationsQuery.isPending ? null : locationsQuery.isError ? (
+        ) : locationsQuery.isPending ? null : locationsQuery.isError && !locationsQuery.data ? (
           /* A failed register fetch used to render NOTHING here — the sheet showed
              the two map actions and then blank space, which is exactly what an
              empty club register looks like. The reporter had no way to tell "we

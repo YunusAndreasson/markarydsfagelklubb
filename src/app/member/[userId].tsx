@@ -87,7 +87,7 @@ export default function MemberScreen() {
     // Too brief to place bones. Arriving from a feed card this never runs at all
     // — `memberQueryOptions` seeds itself from the feed cache.
     body = null;
-  } else if (q.isError) {
+  } else if (q.isError && !q.data) {
     body = <ErrorBlock error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />;
   } else if (!profile) {
     body = (

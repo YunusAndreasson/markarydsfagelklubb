@@ -172,8 +172,10 @@ function ThemedNavigation() {
   }
 
   // Profile fetch failed (network/RLS) — don't guess `hasProfile` and mis-route
-  // into onboarding; surface a retry instead.
-  if (session && profileQuery.isError) {
+  // into onboarding; surface a retry instead. Only when nothing is known: a failed
+  // background refresh of a cached profile must not unmount the app, and a
+  // half-written report with it.
+  if (session && profileQuery.isError && profileQuery.data === undefined) {
     return (
       <ThemedView style={styles.errorScreen}>
         <ErrorBlock

@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import * as Crypto from 'expo-crypto';
 import { router, Stack } from 'expo-router';
 import { useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
@@ -17,9 +18,11 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/hooks/use-auth';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import { reverseGeocodePlaceName } from '@/hooks/use-reverse-geocode';
+import { confirm } from '@/lib/confirm';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
 import { sv } from '@/lib/i18n/sv';
 import { queryClient } from '@/lib/query-client';
+import { OPTIMISTIC_ID_PREFIX } from '@/lib/query-policy';
 import { queryKeys } from '@/lib/query/keys';
 import { invalidateLocationSummaries } from '@/lib/query/locations';
 import { createObservation, type FeedObservation } from '@/lib/query/observations';
@@ -46,9 +49,14 @@ export default function NewObservationScreen() {
   // guarded Avbryt is the only exit and no draft is lost silently.
   const [dirty, setDirty] = useState(false);
   const [imageBusy, setImageBusy] = useState(false);
+  // One id per composer, so every attempt is the same report (see `createObservation`).
+  const [reportId] = useState(() => Crypto.randomUUID());
+  // Closed by the first tap, before `isPending` has rendered, and opened again only
+  // by a failure: after a success the composer is on its way out.
+  const submittingRef = useRef(false);
 
   const createMutation = useMutation({
-    mutationFn: (value: ObservationFormValue) => createObservation(formToInput(value)),
+    mutationFn: (value: ObservationFormValue) => createObservation(reportId, formToInput(value)),
     onMutate: async (value) => {
       const snapshots = await beginOptimistic([queryKeys.feed]);
       const optimistic = user ? buildOptimisticRow(value, user.id) : null;
@@ -63,30 +71,23 @@ export default function NewObservationScreen() {
     onSuccess: (newId, value) => {
       hapticSuccess();
       showToast(sv.observation.reported, 'success');
+      // The row is real now; under its own id it may also be saved for offline.
+      queryClient.setQueryData<FeedObservation[]>(queryKeys.feed, (prev) =>
+        prev
+          ?.filter((row) => row.id !== newId)
+          .map((row) => (row.id.startsWith(OPTIMISTIC_ID_PREFIX) ? { ...row, id: newId } : row)),
+      );
       void queryClient.invalidateQueries({ queryKey: queryKeys.feed });
       void invalidateLocationSummaries();
       // The reporter's own member-profile feed embeds this row too — refresh it
       // so a previously-visited profile screen doesn't show stale data.
       if (user) void queryClient.invalidateQueries({ queryKey: queryKeys.member(user.id) });
-      // Fan the new fynd out to other members' devices (M14). Fire-and-forget: a
-      // non-alert report or an undeployed function must never block the create.
-      // Pin-drop reports have no lokal row in the DB — resolve the same
-      // reverse-geocoded label the feed shows so the notification names the place.
-      if (value.alertRequested) {
-        void (async () => {
-          // Best-effort: a throttled/failed geocode must not stop the alert.
-          const placeLabel =
-            value.location.kind === 'coords'
-              ? await reverseGeocodePlaceName(
-                  value.location.latitude,
-                  value.location.longitude,
-                ).catch(() => null)
-              : null;
-          await requestBirdAlert(newId, placeLabel);
-        })().catch(() => {});
-      }
+      // Fan the new fynd out to other members' devices (M14). Not awaited: the
+      // report is saved, so the composer closes whatever happens to the alert.
+      if (value.alertRequested) void alertClub(newId, value.location);
     },
     onError: (_err, _value, snapshots) => {
+      submittingRef.current = false;
       rollback(snapshots);
       hapticError();
       showToast(sv.observation.saveFailed, 'error');
@@ -133,6 +134,8 @@ export default function NewObservationScreen() {
           onDirtyChange={setDirty}
           onImageBusyChange={setImageBusy}
           onSubmit={(v) => {
+            if (submittingRef.current) return;
+            submittingRef.current = true;
             createMutation.mutate(v, { onSuccess: () => router.back() });
           }}
           submitting={createMutation.isPending}
@@ -140,6 +143,44 @@ export default function NewObservationScreen() {
       </Screen>
     </>
   );
+}
+
+/** The place lookup shares a queue with every feed card; the alert can't wait for it. */
+const PLACE_LOOKUP_MS = 3000;
+
+/**
+ * Ring the club about a saved report, and say so if that failed. It is only ever
+ * sent again by hand from the dialog: an alert that goes out by itself later would
+ * send people after a bird that has left. Asking twice can't ring twice, since the
+ * function skips an observation it has already sent.
+ */
+async function alertClub(observationId: string, location: ObservationFormValue['location']) {
+  // Pin-drop reports have no lokal row in the DB — resolve the same reverse-geocoded
+  // label the feed shows so the notification names the place. Best-effort.
+  const placeLabel =
+    location.kind === 'coords'
+      ? await Promise.race([
+          reverseGeocodePlaceName(location.latitude, location.longitude).catch(() => null),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), PLACE_LOOKUP_MS)),
+        ])
+      : null;
+  for (let retrying = false; ; retrying = true) {
+    try {
+      await requestBirdAlert(observationId, placeLabel);
+      if (retrying) showToast(sv.observation.alertSent, 'success');
+      return;
+    } catch {
+      const again = await confirm({
+        title: sv.observation.alertFailedTitle,
+        message: sv.observation.alertFailedMessage,
+        confirmLabel: sv.errors.tryAgain,
+        cancelLabel: sv.common.close,
+        cancelable: false,
+      });
+      if (!again) return;
+      showToast(sv.observation.alertRetrying);
+    }
+  }
 }
 
 // Mirror of the web `buildOptimisticRow`: a placeholder feed row shown until the
@@ -158,7 +199,7 @@ function buildOptimisticRow(value: ObservationFormValue, userId: string): FeedOb
   const me = queryClient.getQueryData<MyProfile>(queryKeys.profile(userId));
   const coords = value.location.kind === 'coords' ? value.location : null;
   return {
-    id: `optimistic-${Date.now()}`,
+    id: `${OPTIMISTIC_ID_PREFIX}${Date.now()}`,
     userId,
     observedAt: value.observedAt,
     count: value.count,

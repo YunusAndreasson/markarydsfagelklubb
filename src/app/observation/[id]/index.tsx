@@ -95,7 +95,7 @@ export default function ObservationDetailScreen() {
     // card this branch is dead anyway — `placeholderData` seeds the row from the
     // feed cache, so the screen is already populated on its first render.
     body = null;
-  } else if (q.isError) {
+  } else if (q.isError && !q.data) {
     body = <ErrorBlock error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />;
   } else if (!q.data) {
     body = (

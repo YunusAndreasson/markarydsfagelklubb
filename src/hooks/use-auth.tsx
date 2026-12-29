@@ -8,7 +8,8 @@
  * The provider seeds from the persisted session (`getSession`) then tracks
  * `onAuthStateChange`, so external sign-outs and token refreshes stay in sync.
  * `initialized` flips true after the first resolution; the root layout holds the
- * splash until then so there's no sign-in flash on a warm start.
+ * splash until then so there's no sign-in flash on a warm start. Without signal an
+ * expired session can't be renewed; the stored one still counts as signed in.
  *
  * Sign-in deviates from the web's magic-link: native social sign-in via
  * `signInWithIdToken` (Apple on iOS, Google on Android/iOS), with the email
@@ -38,7 +39,7 @@ import { setFeedFilter } from '@/lib/feed-filter-store';
 import { persister, queryClient } from '@/lib/query-client';
 import { stopPushRegistration } from '@/lib/push-registration';
 import { unregisterCurrentDeviceToken } from '@/lib/query/push-tokens';
-import { supabase } from '@/lib/supabase';
+import { readStoredSession, supabase } from '@/lib/supabase';
 import { emailInput } from '@/lib/validation/auth';
 
 // The *Web* OAuth client id — Supabase verifies the Google ID token against it,
@@ -83,37 +84,51 @@ function dropCachedData() {
   void persister.removeClient();
 }
 
+/** How long a start waits for the session check before trusting the stored session. */
+const SESSION_WAIT_MS = 2500;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    let mounted = true;
-    let initialSessionResolved = false;
+    let settled = false;
+    const finish = (next: Session | null) => {
+      if (settled) return;
+      settled = true;
+      setSession(next);
+      setInitialized(true);
+    };
 
     // Seed from the persisted session, then keep in sync with auth changes
     // (sign-in/out, token refresh) for the rest of the app's lifetime.
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      initialSessionResolved = true;
-      setSession(data.session);
-      setInitialized(true);
-    });
+    //
+    // "No session" is not yet "signed out": without signal an expired token can't be
+    // renewed, which reports none while the session is still stored. It also takes
+    // almost 30 s to give up, or for ever on a hanging network, so don't hold the
+    // splash for it.
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => finish(data.session ?? readStoredSession()))
+      .catch(() => finish(readStoredSession()));
+    const timeout = setTimeout(() => finish(readStoredSession()), SESSION_WAIT_MS);
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (!mounted) return;
+    const { data: listener } = supabase.auth.onAuthStateChange((event, authSession) => {
+      const nextSession = authSession ?? (event === 'SIGNED_OUT' ? null : readStoredSession());
       // The feed filter lives outside React, so it would pass to the next member.
       // Reset here to also cover a session that ends without `signOut`.
       if (!nextSession) setFeedFilter(EMPTY_FILTER);
       // Only when the session is really over. An expired one that can't be renewed
       // without signal arrives as INITIAL_SESSION with none, and comes back later.
       if (event === 'SIGNED_OUT') dropCachedData();
+      settled = true;
       setSession(nextSession);
-      if (initialSessionResolved) setInitialized(true);
+      setInitialized(true);
     });
 
     return () => {
-      mounted = false;
+      settled = true;
+      clearTimeout(timeout);
       listener.subscription.unsubscribe();
     };
   }, []);
@@ -230,8 +245,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // needs the user's auth).
     await stopPushRegistration();
     await unregisterCurrentDeviceToken().catch(() => {});
-    await supabase.auth.signOut();
-    dropCachedData();
+    // This device only. The default scope also signs out the member's other devices,
+    // and offline it fails and leaves the session in place; `local` removes it whether
+    // or not the server answers. The SIGNED_OUT listener drops the cached data.
+    await supabase.auth.signOut({ scope: 'local' });
     // Best-effort: also clear the native Google session so the account picker
     // reappears next time instead of silently reusing the last account.
     try {
@@ -249,7 +266,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // personal data + the auth user with the service role. A non-2xx surfaces as
     // `error` and nothing local is cleared, so the user stays signed in.
     const { error } = await supabase.functions.invoke('delete-account');
-    if (error) return { error: sv.profile.deleteAccount.failed };
+    if (error) {
+      // The deletion can have gone through with only its answer lost, and every retry
+      // would then be refused. Ask whether the account still exists first.
+      const { error: userError } = await supabase.auth.getUser();
+      if (userError?.code !== 'user_not_found') return { error: sv.profile.deleteAccount.failed };
+    }
     await stopPushRegistration();
     // Account is gone. Clear the now-orphaned local session (local scope — the
     // server token is already invalid) + all cached/persisted data; the auth

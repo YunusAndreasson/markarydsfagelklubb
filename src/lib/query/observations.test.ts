@@ -5,7 +5,8 @@ import { queryClient } from '@/lib/query-client';
 import { supabase } from '@/lib/supabase';
 import { queryKeys } from './keys';
 import {
-  feedQueryOptions, memberQueryOptions, observationQueryOptions, updateObservation, type FeedObservation,
+  createObservation, feedQueryOptions, memberQueryOptions, observationQueryOptions, updateObservation,
+  type FeedObservation,
 } from './observations';
 
 vi.mock('@/lib/query-client', async () => {
@@ -201,5 +202,39 @@ it('saves every edited field, and leaves whether the report was a larm alone', a
     species_id: 7, count: 3, observed_at: observedAt.toISOString(), location_id: null,
     latitude: 56.46, longitude: 13.6, comment: 'Två hanar', image_path: null,
     activity: 'rastande', updated_at: expect.any(String),
+  });
+});
+
+describe('sending a report', () => {
+  const id = '7f3c9a14-9a64-4f8e-9c3b-2a5b1e1f4c10';
+  const input = {
+    speciesId: 7, count: 3, observedAt: new Date('2026-11-14T12:00:00Z'), latitude: 56.46, longitude: 13.6,
+    comment: null, activity: 'rastande' as const, alertRequested: true,
+  };
+  function backend(insertError: object | null) {
+    const insert = vi.fn(async (_row: unknown) => ({ error: insertError }));
+    const eq = vi.fn(async () => ({ error: null }));
+    const update = vi.fn((_row: unknown) => ({ eq }));
+    vi.mocked(supabase.from).mockReturnValue({ insert, update } as never);
+    return { insert, update, eq };
+  }
+
+  it('saves it under the id its composer made', async () => {
+    const { insert, update } = backend(null);
+    expect(await createObservation(id, input)).toBe(id);
+    expect(insert).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id, alert_requested: true }));
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('counts an id already there as saved, and saves what was changed since', async () => {
+    const { update, eq } = backend({ code: '23505' });
+    expect(await createObservation(id, { ...input, count: 4 })).toBe(id);
+    expect(update).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ count: 4 }));
+    expect(eq).toHaveBeenCalledExactlyOnceWith('id', id);
+  });
+
+  it('fails on any other error', async () => {
+    backend({ code: '42501' });
+    await expect(createObservation(id, input)).rejects.toMatchObject({ code: '42501' });
   });
 });

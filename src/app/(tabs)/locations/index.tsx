@@ -398,7 +398,7 @@ function LocationsContent() {
             </ThemedText>
           </ThemedView>
         </View>
-      ) : !resultsVisible && locationsQuery.isError ? (
+      ) : !resultsVisible && locationsQuery.isError && !locationsQuery.data ? (
         <View
           style={[styles.overlay, { top: insets.top + SEARCH_BAR_CLEARANCE }]}
           pointerEvents="box-none"

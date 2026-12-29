@@ -35,6 +35,8 @@ export type ConfirmOptions = {
   cancelLabel?: string;
   /** Renders the confirm button in the platform's destructive style. */
   destructive?: boolean;
+  /** Android: false when a stray tap beside the dialog must not answer it. Default true. */
+  cancelable?: boolean;
 };
 
 /**
@@ -72,7 +74,7 @@ export function confirm(options: ConfirmOptions): Promise<boolean> {
         },
       ],
       // Android only: back-press / tap-outside dismisses without a button.
-      { cancelable: true, onDismiss: () => settle(false) },
+      { cancelable: options.cancelable ?? true, onDismiss: () => settle(false) },
     );
   });
 }

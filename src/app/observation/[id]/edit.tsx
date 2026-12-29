@@ -133,7 +133,8 @@ export default function ObservationEditScreen() {
         <Skeleton aspectRatio={4 / 3} radius={SurfaceRadius.md} />
       </View>
     );
-  } else if (q.isError) {
+  } else if (q.isError && !obs) {
+    // Only without data: a failed background refresh must not unmount a half-edited form.
     body = <ErrorBlock error={q.error} onRetry={() => void q.refetch()} retrying={q.isFetching} />;
   } else if (!obs) {
     body = (

@@ -76,7 +76,7 @@ export default function LocationSheet() {
             <AlertRowSkeleton key={n} />
           ))}
         </View>
-      ) : alertsQuery.isPending ? null : alertsQuery.isError ? (
+      ) : alertsQuery.isPending ? null : alertsQuery.isError && !alertsQuery.data ? (
         // Was a bare `StateBlock tone="error"`, which is the drift `ErrorBlock`
         // exists to prevent: it lost the network-aware copy AND the retry, so a
         // failed larm load was a dead end on the one screen you'd most want to

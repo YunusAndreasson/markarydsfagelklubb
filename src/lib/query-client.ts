@@ -6,7 +6,7 @@ import 'expo-sqlite/localStorage/install';
 import { parse as superjsonParse, stringify as superjsonStringify } from 'superjson';
 
 import { watchQueryFocus } from '@/lib/query-focus';
-import { CACHE_RETENTION_MS } from '@/lib/query-policy';
+import { CACHE_RETENTION_MS, confirmedDataOnly } from '@/lib/query-policy';
 
 // Single app-wide query client (mirrors the web app's TanStack Query setup).
 // Mounted in `src/app/_layout.tsx`. Defaults tuned for a mobile feed used on
@@ -31,7 +31,15 @@ export const queryClient = new QueryClient({
     // Writes (create/edit/delete observation, profile upsert) are not auto-retried:
     // an insert isn't idempotent, so a silent retry could duplicate a fynd. The
     // forms surface the error and let the user retry deliberately.
-    mutations: { retry: 0 },
+    //   • networkMode 'always' — offline a write FAILS instead of pausing. A paused
+    //     report would ring the whole club when the signal returns, maybe hours
+    //     later, without its author knowing.
+    mutations: { retry: 0, networkMode: 'always' },
+    // A failed refresh sets `error` but keeps the data; keep it on disk as well.
+    dehydrate: {
+      shouldDehydrateQuery: (query) => query.state.data !== undefined,
+      shouldDehydrateMutation: () => false,
+    },
   },
 });
 
@@ -91,6 +99,6 @@ export const persister = createAsyncStoragePersister({
   // at most one write per 2 s. The first change after a quiet spell is written
   // at once; the rest of a burst lands as one trailing write of the final state.
   throttleTime: 2000,
-  serialize: (client) => superjsonStringify(client),
-  deserialize: (cached) => superjsonParse<PersistedClient>(cached),
+  serialize: (client) => superjsonStringify(confirmedDataOnly(client)),
+  deserialize: (cached) => confirmedDataOnly(superjsonParse<PersistedClient>(cached)),
 });
