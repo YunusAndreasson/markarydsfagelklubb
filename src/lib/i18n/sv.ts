@@ -28,6 +28,7 @@ export function resetDateFormatters(): void {
 const formatTime = dateFormatter({ hour: '2-digit', minute: '2-digit' })
 const formatWeekday = dateFormatter({ weekday: 'short', day: 'numeric', month: 'short' })
 const formatDateWithYear = dateFormatter({ day: 'numeric', month: 'short', year: 'numeric' })
+const formatMonthWithYear = dateFormatter({ month: 'long', year: 'numeric' })
 const formatFullDateTime = dateFormatter({
   weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
 })
@@ -199,6 +200,10 @@ export const sv = {
     reportFailed: 'Kunde inte öppna e-post.',
     reportObservationRef: (id: string) => `observation ${id}`,
     reportMemberRef: (name: string) => `medlem ${name}`,
+  },
+  changelog: {
+    title: 'Ändringar i appen',
+    month: (date: Date) => formatMonthWithYear(date),
   },
   blockedMembers: {
     title: 'Dolda medlemmar',

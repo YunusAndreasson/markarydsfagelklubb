@@ -285,6 +285,10 @@ function ThemedNavigation() {
             name="blocked"
             options={{ headerShown: true, title: sv.blockedMembers.title }}
           />
+          <Stack.Screen
+            name="changelog"
+            options={{ headerShown: true, title: sv.changelog.title }}
+          />
           <Stack.Screen name="kitchensink" />
         </Stack.Protected>
       </Stack>

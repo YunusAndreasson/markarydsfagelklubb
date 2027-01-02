@@ -342,6 +342,11 @@ export default function ProfileScreen() {
           accessory="chevron"
           onPress={() => openLegal(TERMS_URL)}
         />
+        <SettingsRow
+          label={sv.changelog.title}
+          accessory="chevron"
+          onPress={() => router.push('/changelog')}
+        />
         <SettingsRow label={sv.profile.appVersion} value={versionLabel} />
       </SettingsGroup>
     </Screen>
